@@ -1,94 +1,105 @@
 import React from 'react';
-import { getPortfolioData } from '../data/portfolioData';
 import { useLanguage } from '../context/LanguageContext';
+import { ASSETS } from '../content/portfolio-data';
 import { TechLogo } from './TechLogos';
-import { playSubtleClick, playTechBlip } from '../utils/audio';
-import { ArrowRight } from 'lucide-react';
+import { playSubtleClick } from '../utils/audio';
+import { IconArrowRight } from './Icons';
 
 interface TechAndCtaSectionProps {
   onOpenContact: () => void;
 }
 
-export const TechAndCtaSection: React.FC<TechAndCtaSectionProps> = ({ onOpenContact }) => {
-  const { language, t } = useLanguage();
-  const PORTFOLIO_DATA = getPortfolioData(language);
+export const TechAndCtaSection: React.FC<TechAndCtaSectionProps> = ({
+  onOpenContact,
+}) => {
+  const { content } = useLanguage();
 
   return (
-    <section id="tech" data-wow="tech" className="relative py-6 sm:py-8 bg-[#040404] border-t border-white/5">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-
-          {/* LEFT: Technologies (Clean icons on dark background, no grey box cards) */}
-          <div className="lg:col-span-5 flex flex-col justify-between py-2">
-            <div>
-              <div className="relative flex items-center gap-2.5 mb-6 pb-2">
-                <span className="wow-accent-bar w-[3px] h-5 bg-red-700" />
-                <h2 className="font-heading font-bold text-base tracking-widest text-white uppercase">
-                  <span className="wow-title-text">{t('tech.title')}</span>
-                </h2>
-                <div
-                  aria-hidden="true"
-                  className="wow-divider-line absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-red-600/60 via-white/10 to-transparent"
-                />
-              </div>
-
-              {/* 3-col x 2-row clean icons */}
-              <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                {PORTFOLIO_DATA.technologies.map((tech, idx) => (
-                  <div
-                    key={tech.id}
-                    style={{ '--stagger': idx } as React.CSSProperties}
-                    onMouseEnter={() => playTechBlip()}
-                    className="wow-tech-item group flex flex-col items-center justify-center p-3 sm:p-3.5 rounded bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-red-500/40 cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_20px_-8px_rgba(239,68,68,0.35)] active:scale-95"
-                  >
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                      <TechLogo type={tech.iconType} className="w-8 h-8 sm:w-10 sm:h-10" />
-                    </div>
-                    <span className="mt-2 text-[11px] sm:text-xs font-heading font-medium tracking-wider text-zinc-300 group-hover:text-white transition-colors text-center">
-                      {tech.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+    <section
+      id="tech"
+      className="bg-[#F4F3EE] text-[#0A0A0C] py-16 sm:py-24 border-t border-[#0A0A0C]/12"
+    >
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-16 sm:space-y-20">
+        {/* Minimalist Monochrome Technologies Grid (No Marquee) */}
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-[#0A0A0C]">
+              {content.techAndCta.techTitle}
+            </h2>
+            <p className="text-sm text-[#52525B] max-w-md">
+              {content.techAndCta.techSubtitle}
+            </p>
           </div>
 
-          {/* RIGHT: CTA Card - responsive layout per mobile, tablet e desktop */}
-          <div className="wow-cta-banner lg:col-span-7 relative overflow-hidden border border-white/10 rounded-none min-h-[220px] sm:min-h-[240px] flex items-center bg-[#070709] shadow-xl">
-            {/* The artwork: copre la metà destra su schermi grandi, con fade morbido */}
-            <div className="absolute top-0 right-0 bottom-0 w-2/5 sm:w-1/2 overflow-hidden pointer-events-none opacity-40 sm:opacity-90 lg:opacity-100">
-              <img
-                src="/cta-traveler.jpg"
-                alt="Antony paesaggio vulcanico"
-                className="reveal-media w-full h-full object-cover object-[50%_25%] brightness-105 contrast-[1.02]"
-                loading="lazy"
-              />
-              {/* Soft fade on the left edge into the card background #070709 */}
-              <div className="absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#070709] to-transparent pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#070709]/40 via-transparent to-transparent pointer-events-none" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 border-t border-l border-[#0A0A0C]/12">
+            {content.technologies.map((tech) => (
+              <div
+                key={tech.id}
+                className="p-4 sm:p-5 border-r border-b border-[#0A0A0C]/12 bg-[#F4F3EE] hover:bg-[#EAE8E1] transition-colors duration-150 flex flex-col justify-between gap-4"
+              >
+                <div className="text-[#0A0A0C]">
+                  <TechLogo type={tech.iconType} className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="font-display font-bold text-sm text-[#0A0A0C]">
+                    {tech.name}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[#52525B] leading-snug">
+                    {tech.role}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* High-Impact Volcanic Landscape CTA Banner */}
+        <div className="rounded-2xl overflow-hidden bg-[#0A0A0C] text-[#F4F3EE] img-outline-light grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-6">
+            <div>
+              <span className="font-mono-tech text-xs text-[#FF632B] uppercase tracking-[0.08em]">
+                {content.techAndCta.ctaGuarantee}
+              </span>
+              <h3 className="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.03em] leading-[1.02] text-[#F4F3EE]">
+                {content.techAndCta.ctaTitleLead}{' '}
+                <span className="font-editorial italic font-normal text-[#FF632B]">
+                  {content.techAndCta.ctaTitleAccent}
+                </span>
+              </h3>
+              <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed max-w-md">
+                {content.techAndCta.ctaDesc}
+              </p>
             </div>
 
-            {/* Content on the left half: clean solid dark background */}
-            <div className="relative z-10 w-full sm:w-[65%] lg:w-1/2 px-5 sm:px-7 py-5 sm:py-6">
-              <h3 className="font-heading font-black text-lg sm:text-xl lg:text-[1.65rem] text-white uppercase leading-[1.15] tracking-wide">
-                {t('tech.ready1')}<br />
-                <span className="text-[#e50914]">{t('tech.ready2')}</span>
-              </h3>
-
-              <p className="mt-2 text-[11px] sm:text-xs text-zinc-300 font-body leading-relaxed max-w-[280px]">
-                {t('tech.discuss')}
-              </p>
-
+            <div>
               <button
-                onClick={() => { playSubtleClick(); onOpenContact(); }}
-                className="btn-shimmer mt-4 sm:mt-5 group inline-flex items-center gap-3 px-5 sm:px-6 py-2.5 sm:py-3 bg-[#d3101b] hover:bg-[#b00d16] text-white font-heading font-bold text-[11px] sm:text-xs tracking-wider uppercase transition-all duration-200 cursor-pointer shadow-md shadow-red-950/60 active:scale-95"
+                type="button"
+                onClick={() => {
+                  playSubtleClick();
+                  onOpenContact();
+                }}
+                className="press-tactile group inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E03D00] text-[#0A0A0C] font-body font-semibold text-sm cursor-pointer"
               >
-                <span>{t('tech.writeMe')}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" strokeWidth={2.5} />
+                <span>{content.techAndCta.ctaButton}</span>
+                <IconArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  strokeWidth={1.75}
+                />
               </button>
             </div>
           </div>
 
+          <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[300px]">
+            <img
+              src={ASSETS.ctaVolcanic.src}
+              width={ASSETS.ctaVolcanic.width}
+              height={ASSETS.ctaVolcanic.height}
+              alt={content.techAndCta.ctaImageAlt}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-[50%_25%]"
+            />
+          </div>
         </div>
       </div>
     </section>

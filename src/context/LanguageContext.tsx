@@ -1,537 +1,79 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
+import {
+  Language,
+  PortfolioLocaleData,
+  getPortfolioContent,
+} from '../content/portfolio-data';
 
-export type Language = 'it' | 'es';
+export type { Language };
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  content: PortfolioLocaleData;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export const translations = {
+const META_BY_LANG: Record<Language, { title: string; description: string }> = {
   it: {
-    'nav.home': 'HOME',
-    'nav.about': 'CHI SONO',
-    'nav.services': 'SERVIZI',
-    'nav.projects': 'PORTFOLIO',
-    'nav.process': 'FASI',
-    'nav.contact': 'CONTATTI',
-    'nav.cta': 'PARLIAMO DEL TUO PROGETTO',
-    'nav.quoteBtn': 'PREVENTIVO GRATUITO',
-    'hero.badge': 'DISPONIBILE PER NUOVI PROGETTI',
-    'hero.title1': 'WEB DESIGNER &',
-    'hero.title2': 'VIBE CODER',
-    'hero.subtitle': 'Fondo direzione visiva d\'impatto e vibe coding di nuova generazione. Creo siti web ed esperienze digitali su misura, ultra-rapidi e con un\'estetica magnetica: progettati per catturare l\'attenzione e trasformare ogni visitatore in cliente.',
-    'hero.cta': 'RICHIEDI PREVENTIVO GRATUITO',
-    'hero.secondaryCta': 'VEDI IL PORTFOLIO',
-    'hero.trustBadge': '⚡ Vibe Coding & Velocità < 0.8s • 💬 Risposta rapida • 🎯 100% Su Misura',
-    'hero.viewWork': 'VEDI I MIEI LAVORI',
-    'form.name': 'IL TUO NOME O AZIENDA *',
-    'form.namePlaceholder': 'Es. Mario Rossi',
-    'form.contact': 'NUMERO WHATSAPP O TELEFONO *',
-    'form.contactPlaceholder': '+39 ... o numero WhatsApp',
-    'form.project': 'TIPO DI PROGETTO',
-    'form.website': 'SITO WEB ATTUALE (OPZIONALE)',
-    'form.websitePlaceholder': 'Es. www.tuosito.it',
-    'form.budget': 'BUDGET MEDIO',
-    'form.message': 'IL TUO MESSAGGIO',
-    'form.messagePlaceholder': 'Descrivi brevemente gli obiettivi, funzionalità richieste o scadenze...',
-    'form.submit': 'INVIA MESSAGGIO',
-    'form.submitting': 'INVIO IN CORSO...',
-    'form.success': 'MESSAGGIO INVIATO CON SUCCESSO!',
-    'form.successSub': 'ho ricevuto la tua richiesta. Ti risponderò entro pochissime ore.',
-    'form.sendNew': 'INVIA UN ALTRO MESSAGGIO',
-    'form.currency': '€',
-    'footer.rights': 'Tutti i diritti riservati.',
-    'footer.toTop': 'TORNA SU',
-    'whatsapp.tooltip': '🟢 Online • Chatta su WhatsApp',
-    'whatsapp.aria': 'Contattami su WhatsApp',
-    'modal.discuss': 'DISCUTI IL PROGETTO',
-    'modal.discussSub': 'Compila il brief o scrivi direttamente su WhatsApp',
-    'modal.guarantee': 'Garantisco il rispetto delle scadenze, codice pulito e 30 giorni di supporto tecnico gratuito dopo il rilascio.',
-    'modal.bio': 'BIOGRAFIA E FORMAZIONE',
-    'contacts.title': 'CONTATTI',
-    'contacts.subtitle': 'CREO SITI CHE LAVORANO PER IL TUO BUSINESS',
-    'contacts.text': 'Hai un progetto da sviluppare o vuoi ottimizzare il tuo business online? Compila il form a lato o contattami subito.',
-    'contacts.city': 'CITTÀ',
-    'contacts.write': 'SCRIVIMI UN MESSAGGIO',
-    'tech.title': 'TECNOLOGIE',
-    'tech.ready1': 'IL PROGETTO PRONTO INIZIA ',
-    'tech.ready2': 'QUI',
-    'tech.discuss': 'Discuteremo la tua idea, le opzioni e la proposta commerciale.',
-    'tech.writeMe': 'SCRIVIMI',
-    'tech.response': 'Risposta garantita entro 24 ore',
-    'thanks': 'GRAZIE',
-    'received': 'È STATA RICEVUTA!',
-
-    'about.p1': 'Ciao! Sono Antony Carrion, Web Designer e Vibe Coder con base in Italia.',
-    'about.p2': 'Ho conseguito il diploma presso l\'Istituto Superiore Ettore Majorana di Grugliasco, dove ho maturato una solida formazione tecnica, logica e analitica. Questa base accademica è stata il trampolino di lancio per dedicarmi con rigore allo sviluppo frontend, alla programmazione backend e alla creazione di architetture digitali scalabili.',
-    'about.p3': 'Oggi unisco design visivo d\'élite e vibe coding per realizzare soluzioni digitali su misura: da landing page accattivanti e siti corporate fino a store e-commerce performanti, tutti progettati per convertire e dominare visivamente.',
-    'about.eduTitle': 'FORMAZIONE & DIPLOMA',
-    'about.eduName': 'ISTITUTO SUPERIORE ETTORE MAJORANA DI GRUGLIASCO',
-    'about.eduDesc': 'Percorso di istruzione superiore tecnica con focus su logica, metodologie progettuali e informatica. Un bagaglio formativo che mi permette di approcciare ogni sfida di sviluppo web con precisione ingegneristica, velocità e problem solving strutturato.',
-    'about.f1Title': 'CODICE PULITO',
-    'about.f1Desc': 'Impaginazione semantica, separazione della logica, assenza di librerie pesanti inutili.',
-    'about.f2Title': 'VELOCITÀ & SEO',
-    'about.f2Desc': 'I siti si caricano in meno di 1.2 secondi. Alti punteggi su Google PageSpeed (95+).',
-    'about.f3Title': 'SCADENZE 100%',
-    'about.f3Desc': 'Tempistiche chiare per ogni fase. Nessuna sparizione e rispetto delle scadenze concordate.',
-    'about.whatYouGet': 'COSA OTTIENI ORDINANDO UN SITO:',
-    'about.g1': 'Adattabilità per il 100% di schermi e telefoni',
-    'about.g2': 'Ottimizzazione SEO base e meta-tag',
-    'about.g3': 'Integrazione form, richieste e notifiche automatiche',
-    'about.g4': '30 giorni di supporto tecnico gratuito dopo la consegna',
-    'about.story': 'SCOPRI LA MIA STORIA',
-    'about.openTo': 'Aperto a nuovi interessanti progetti commerciali',
-    'about.discussBtn': 'DISCUTI IL TUO PROGETTO',
-    'form.type1': 'Landing page',
-    'form.type2': 'Negozio online',
-    'form.type3': 'Sito aziendale',
-
-    'projects.allTitle': 'TUTTI I PROGETTI E CASI',
-    'projects.allSub': 'Selezione dei progetti e casi studio realizzati nel 2025-2026.',
-    'projects.allCat': 'Tutte',
-    'projects.viewLive': 'VEDI LIVE',
-    'portfolio.filter.all': 'TUTTI I PROGETTI',
-    'portfolio.filter.hospitality': 'LUXURY & HOSPITALITY',
-    'portfolio.filter.food': 'FOOD & E-COMMERCE',
-    'portfolio.filter.services': 'SERVIZI & PROFESSIONISTI',
-    'portfolio.badgeLive': 'LIVE SU VERCEL',
-    'portfolio.ctaTitle': 'VUOI UN SITO CON QUESTO LIVELLO DI DESIGN E PRESTAZIONI?',
-    'portfolio.ctaSub': 'Analisi strategica gratuita, stima dei tempi certi e proposta su misura entro 24 ore.',
-    'portfolio.ctaBtn': 'RICHIEDI IL TUO PREVENTIVO',
-
-    'cookie.title': 'Rispettiamo la tua privacy',
-    'cookie.text': 'Questo sito usa solo strumenti tecnici necessari al funzionamento (lingua, preferenze) e, solo con il tuo consenso, statistiche anonime sulle visite. Nessun cookie pubblicitario o di profilazione.',
-    'cookie.acceptAll': 'ACCETTA TUTTI',
-    'cookie.rejectAll': 'SOLO NECESSARI',
-    'cookie.customize': 'PERSONALIZZA',
-    'cookie.save': 'SALVA PREFERENZE',
-    'cookie.necessary': 'Necessari',
-    'cookie.necessaryDesc': 'Indispensabili per il funzionamento del sito: lingua scelta, preferenze audio e memorizzazione delle tue scelte sui cookie. Non possono essere disattivati.',
-    'cookie.analytics': 'Statistiche',
-    'cookie.analyticsDesc': 'Vercel Web Analytics: conteggio anonimo e aggregato delle visite (pagine viste, paese, dispositivo). Non usa cookie e non identifica la persona.',
-    'cookie.alwaysActive': 'Sempre attivi',
-    'cookie.readPolicy': 'Leggi la Cookie Policy',
-    'legal.privacy': 'Privacy Policy',
-    'legal.cookies': 'Cookie Policy',
-    'legal.preferences': 'Preferenze cookie',
-    'legal.close': 'Chiudi',
-    'legal.lastUpdate': 'Ultimo aggiornamento',
-    'form.privacyConsent': 'Ho letto e accetto l\'',
-    'form.privacyLink': 'Informativa Privacy',
-    'form.privacyConsentEnd': ' e acconsento al trattamento dei miei dati per essere ricontattato. *',
-    'form.err.spam': 'Invio bloccato dal sistema anti-spam.',
-    'form.err.tooFast': 'Invio troppo rapido. Attendi qualche secondo e riprova.',
-    'form.err.cooldown': 'Hai appena inviato un messaggio. Attendi un minuto prima di inviarne un altro.',
-    'form.err.invalid': 'Controlla i dati: inserisci un nome valido e un numero di telefono corretto.',
-    'form.err.network': 'Si è verificato un errore durante l\'invio. Riprova più tardi o scrivimi su WhatsApp.',
-
-    // Form Preview Request (Customized & Distinct)
-    'form.quickWaTitle': 'Vuoi una risposta immediata?',
-    'form.quickWaDesc': 'Chatta con Antony su WhatsApp per chiarimenti o preventivo rapido.',
-    'form.previewTitle': "RICHIEDI PREVENTIVO & ANTEPRIMA PROGETTO",
-    'form.previewSubtitle': "Analisi strategica gratuita, stima dei tempi e demo studiata per la tua attività.",
-    'form.fullName': 'NOME E COGNOME',
-    'form.fullNamePlaceholder': 'Es. Alessandro Conti',
-    'form.fullNameHelper': 'Il tuo nome o referente del progetto *',
-    'form.emailLabel': 'EMAIL',
-    'form.emailPlaceholder': 'contatto@azienda.it',
-    'form.emailHelper': 'Indirizzo email dove ricevere la demo *',
-    'form.phoneLabel': 'WHATSAPP / TELEFONO',
-    'form.phonePlaceholder': '+39 347 123 4567',
-    'form.phoneHelper': 'Per inviarti la demo o chiarimenti rapidi *',
-    'form.activityCity': 'ATTIVITÀ O BRAND & CITTÀ',
-    'form.activityCityPlaceholder': 'Es. Studio Medico a Milano / Brand moda a Roma',
-    'form.activityCityHelper': "Settore d'attività e città di riferimento *",
-    'form.interestsTitle': 'COSA TI SERVE REALIZZARE?',
-    'form.interestsOptional': '(seleziona una o più opzioni)',
-    'form.interest.website': 'Sito Vetrina / Corporate',
-    'form.interest.ecommerce': 'Shopify / E-Commerce',
-    'form.interest.software': 'Web App su misura',
-    'form.interest.ai': 'AI & Automazioni',
-    'form.interest.seo': 'SEO & Visibilità',
-    'form.hasSite': 'HAI GIÀ UN SITO DA RINNOVARE O PARTI DA ZERO?',
-    'form.hasSitePlaceholder': "Incolla il link attuale oppure scrivi 'nuovo da zero'",
-    'form.hasSiteHelper': 'Indica il dominio attuale o specifica se parti da zero *',
-    'form.mainGoal': "QUAL È L'OBIETTIVO PRINCIPALE DEL PROGETTO?",
-    'form.mainGoalPlaceholder': "Es. attirare clienti qualificati, aumentare le conversioni e-commerce, trasmettere massima autorevolezza ed esclusività...",
-    'form.mainGoalHelper': "Cosa vorresti che questo nuovo sito generasse per il tuo business? *",
-    'form.optionalBrandToggle': "▼ HAI GIÀ UN LOGO, PROFILO INSTAGRAM O MATERIALI GRAFICI? (FACOLTATIVO)",
-    'form.businessName': 'NOME UFFICIALE DEL BRAND',
-    'form.businessNamePlaceholder': 'Es. Lumina Studio / Sartoria Milano',
-    'form.instagram': 'PROFILO INSTAGRAM O SOCIAL',
-    'form.instagramPlaceholder': '@tuobrand',
-    'form.logoLink': 'LINK CARTELLA ASSET O LOGO',
-    'form.logoLinkPlaceholder': 'Link Drive, Dropbox o cartella cloud con il logo',
-    'form.uploadLabel': 'CARICA IL TUO LOGO O FILE GRAFICI',
-    'form.uploadHint': 'Trascina qui o clicca per selezionare (PNG, JPG, SVG, PDF, ZIP fino a 10MB)',
-    'form.uploadOrLink': 'OPPURE INCOLLA UN LINK A DRIVE / DROPBOX',
-    'form.uploadSelected': 'File pronto per il caricamento',
-    'form.uploadRemove': 'Rimuovi file',
-    'form.err.fileSize': 'Il file selezionato supera il limite massimo di 10MB.',
-    'form.optionalLabel': '(facoltativo)',
-    'form.privacyCheckboxPre': "HO LETTO L' ",
-    'form.privacyCheckboxLink': 'INFORMATIVA SULLA PRIVACY',
-    'form.privacyCheckboxPost': " E ACCONSENTO AL TRATTAMENTO DEI DATI PER RICEVERE L'ANTEPRIMA.",
-    'form.submitPreview': "RICHIEDI PREVENTIVO & ANTEPRIMA GRATUITA",
-    'form.submittingPreview': 'PREPARAZIONE RICHIESTA IN CORSO...',
-    'form.previewReassurance': "✓ Preventivo 100% gratuito e senza impegno • ✓ Tempi certi • ✓ Risposta entro 24 ore.",
-    'form.requiredReminder': "Compila i campi contrassegnati con l'asterisco per ricevere l'anteprima.",
-    'form.successTitle': 'RICHIESTA INVIATA CON SUCCESSO!',
-    'form.successDesc': "Analizzeremo il tuo progetto e ti consegneremo l'anteprima studiata appositamente per la tua attività.",
-    'form.sendAnother': "INVIA UN'ALTRA RICHIESTA",
-    'form.err.email': 'Inserisci un indirizzo email valido (es. nome@azienda.it)',
-    'form.err.phone': 'Inserisci un numero WhatsApp o telefono valido',
-    'form.err.required': "Controlla i campi obbligatori contrassegnati con l'asterisco (*).",
-  },
-  en: {
-    'nav.home': 'HOME',
-    'nav.about': 'ABOUT',
-    'nav.services': 'SERVICES',
-    'nav.projects': 'PORTFOLIO',
-    'nav.process': 'PROCESS',
-    'nav.contact': 'CONTACT',
-    'nav.cta': 'LET\'S TALK',
-    'nav.quoteBtn': 'FREE QUOTE',
-    'hero.badge': 'AVAILABLE FOR NEW PROJECTS',
-    'hero.title1': 'WEB DESIGNER &',
-    'hero.title2': 'VIBE CODER',
-    'hero.subtitle': 'Fusing high-impact visual design with next-gen vibe coding. I build bespoke, ultra-fast websites and digital experiences with magnetic aesthetics—engineered to command attention and turn visitors into clients.',
-    'hero.cta': 'REQUEST A FREE QUOTE',
-    'hero.secondaryCta': 'VIEW PORTFOLIO',
-    'hero.trustBadge': '⚡ Vibe Coding & Speed < 0.8s • 💬 Fast response • 🎯 100% Custom tailored',
-    'hero.viewWork': 'VIEW MY WORK',
-    'form.name': 'YOUR NAME OR COMPANY *',
-    'form.namePlaceholder': 'e.g. John Doe',
-    'form.contact': 'WHATSAPP OR PHONE NUMBER *',
-    'form.contactPlaceholder': '+1 ... or WhatsApp number',
-    'form.project': 'PROJECT TYPE',
-    'form.budget': 'AVERAGE BUDGET',
-    'form.message': 'YOUR MESSAGE',
-    'form.messagePlaceholder': 'Briefly describe your goals, required features, or deadlines...',
-    'form.submit': 'SEND MESSAGE',
-    'form.submitting': 'SENDING...',
-    'form.success': 'MESSAGE SENT SUCCESSFULLY!',
-    'form.successSub': 'I received your request. I will reply within a few hours.',
-    'form.sendNew': 'SEND ANOTHER MESSAGE',
-    'form.currency': '$',
-    'footer.rights': 'All rights reserved.',
-    'whatsapp.tooltip': '🟢 Online • Chat on WhatsApp',
-    'whatsapp.aria': 'Contact me on WhatsApp',
-    'modal.discuss': 'DISCUSS THE PROJECT',
-    'modal.discussSub': 'Fill out the brief or write directly on WhatsApp',
-    'modal.guarantee': 'I guarantee deadlines, clean code and 30 days of free technical support after launch.',
-    'modal.bio': 'BIOGRAPHY AND EDUCATION',
-    'contacts.title': 'CONTACTS',
-    'contacts.subtitle': 'I BUILD SITES THAT WORK FOR YOUR BUSINESS',
-    'contacts.text': 'Do you have a project to develop or want to optimize your online business? Fill out the form or contact me now.',
-    'contacts.city': 'CITY',
-    'contacts.write': 'WRITE ME A MESSAGE',
-    'tech.title': 'TECHNOLOGIES',
-    'tech.ready1': 'YOUR READY PROJECT STARTS ',
-    'tech.ready2': 'HERE',
-    'tech.discuss': 'We will discuss your idea, options and commercial proposal.',
-    'tech.writeMe': 'WRITE ME',
-    'tech.response': 'Response guaranteed within 24 hours',
-    'thanks': 'THANK YOU',
-    'received': 'HAS BEEN RECEIVED!',
-
-    'about.p1': 'Hi! I am Antony Carrion, Web Designer and Vibe Coder based in Italy.',
-    'about.p2': 'I graduated from the Ettore Majorana High School of Grugliasco, where I gained a solid technical, logical and analytical background. This academic foundation was the springboard to dedicate myself rigorously to frontend development, backend programming and the creation of scalable digital architectures.',
-    'about.p3': 'Today I fuse elite visual design with vibe coding to craft custom digital experiences: from magnetic landing pages to corporate sites and high-performance e-commerce, all engineered to convert and visually stand out.',
-    'about.eduTitle': 'EDUCATION & DIPLOMA',
-    'about.eduName': 'ETTORE MAJORANA HIGH SCHOOL OF GRUGLIASCO',
-    'about.eduDesc': 'Higher technical education path with a focus on logic, design methodologies and computer science. An educational background that allows me to approach every web development challenge with engineering precision, speed and structured problem solving.',
-    'about.f1Title': 'CLEAN CODE',
-    'about.f1Desc': 'Semantic markup, separation of logic, absence of useless heavy libraries.',
-    'about.f2Title': 'SPEED & SEO',
-    'about.f2Desc': 'Sites load in less than 1.2 seconds. High scores on Google PageSpeed (95+).',
-    'about.f3Title': '100% DEADLINES',
-    'about.f3Desc': 'Clear timelines for each phase. No disappearances and respect of agreed deadlines.',
-    'about.whatYouGet': 'WHAT YOU GET WHEN ORDERING A SITE:',
-    'about.g1': '100% responsiveness for screens and phones',
-    'about.g2': 'Basic SEO optimization and meta-tags',
-    'about.g3': 'Forms, requests and automated notifications integration',
-    'about.g4': '100% Unique Design (No premade templates)',
-    'about.story': 'DISCOVER MY STORY',
-    'about.openTo': 'Open to new interesting commercial projects',
-    'about.discussBtn': 'DISCUSS YOUR PROJECT',
-    'form.type1': 'Landing page',
-    'form.type2': 'Online store',
-    'form.type3': 'Corporate site',
-
-    'projects.allTitle': 'ALL PROJECTS AND CASES',
-    'projects.allSub': 'Selected projects and case studies developed in 2025-2026.',
-    'projects.allCat': 'All',
-    'projects.viewLive': 'VIEW LIVE',
-    'portfolio.filter.all': 'ALL PROJECTS',
-    'portfolio.filter.hospitality': 'LUXURY & HOSPITALITY',
-    'portfolio.filter.food': 'FOOD & E-COMMERCE',
-    'portfolio.filter.services': 'SERVICES & CLINICAL',
-    'portfolio.badgeLive': 'LIVE ON VERCEL',
-    'portfolio.ctaTitle': 'WANT A WEBSITE WITH THIS LEVEL OF DESIGN & PERFORMANCE?',
-    'portfolio.ctaSub': 'Free strategic review, clear timeline, and tailored proposal within 24 hours.',
-    'portfolio.ctaBtn': 'REQUEST YOUR QUOTE',
-
-    // Form Preview Request (Customized & Distinct)
-    'form.quickWaTitle': 'Need an immediate answer?',
-    'form.quickWaDesc': 'Chat with Antony on WhatsApp for a fast quote or project inquiry.',
-    'form.previewTitle': 'REQUEST FREE QUOTE & PROJECT PREVIEW',
-    'form.previewSubtitle': 'Free strategic review, clear timeline, and a custom demo for your business.',
-    'form.fullName': 'FULL NAME',
-    'form.fullNamePlaceholder': 'e.g. Alex Carter',
-    'form.fullNameHelper': 'Your name or project manager *',
-    'form.emailLabel': 'BUSINESS EMAIL',
-    'form.emailPlaceholder': 'contact@company.com',
-    'form.emailHelper': 'Email address to receive the preview *',
-    'form.phoneLabel': 'WHATSAPP / PHONE',
-    'form.phonePlaceholder': '+1 555 123 4567',
-    'form.phoneHelper': 'For quick communication or clarifications *',
-    'form.activityCity': 'BUSINESS OR BRAND & CITY',
-    'form.activityCityPlaceholder': 'e.g. Dental Clinic in Rome / Fashion Brand in Milan',
-    'form.activityCityHelper': 'Industry sector and target location *',
-    'form.interestsTitle': 'WHAT DO YOU NEED BUILT?',
-    'form.interestsOptional': '(select one or more options)',
-    'form.interest.website': 'Showcase / Corporate Site',
-    'form.interest.ecommerce': 'Shopify / E-Commerce',
-    'form.interest.software': 'Custom Web Application',
-    'form.interest.ai': 'AI & Automations',
-    'form.interest.seo': 'SEO & Positioning',
-    'form.hasSite': 'DO YOU HAVE AN EXISTING SITE TO REDESIGN?',
-    'form.hasSitePlaceholder': "Paste current link or write 'brand new from scratch'",
-    'form.hasSiteHelper': 'Current domain or specify if starting from scratch *',
-    'form.mainGoal': 'WHAT IS THE PRIMARY GOAL OF THIS PROJECT?',
-    'form.mainGoalPlaceholder': 'e.g. attract high-value clients, increase online sales conversion, project luxury authority and trust...',
-    'form.mainGoalHelper': 'What key business result do you want this site to achieve? *',
-    'form.optionalBrandToggle': '▼ DO YOU ALREADY HAVE A LOGO, INSTAGRAM OR BRAND ASSETS? (OPTIONAL)',
-    'form.businessName': 'OFFICIAL BRAND NAME',
-    'form.businessNamePlaceholder': 'e.g. Lumina Studio / Sartoria Milan',
-    'form.instagram': 'INSTAGRAM OR SOCIAL LINK',
-    'form.instagramPlaceholder': '@yourbrand',
-    'form.logoLink': 'BRAND ASSETS / LOGO LINK',
-    'form.logoLinkPlaceholder': 'Google Drive, Dropbox or cloud link with brand files',
-    'form.uploadLabel': 'UPLOAD YOUR LOGO OR BRAND ASSETS',
-    'form.uploadHint': 'Drag and drop or click to upload (PNG, JPG, SVG, PDF, ZIP up to 10MB)',
-    'form.uploadOrLink': 'OR PASTE A LINK TO DRIVE / DROPBOX',
-    'form.uploadSelected': 'File ready to upload',
-    'form.uploadRemove': 'Remove file',
-    'form.err.fileSize': 'The selected file exceeds the 10MB limit.',
-    'form.optionalLabel': '(optional)',
-    'form.privacyCheckboxPre': 'I HAVE READ THE ',
-    'form.privacyCheckboxLink': 'PRIVACY POLICY',
-    'form.privacyCheckboxPost': ' AND AGREE TO DATA PROCESSING TO RECEIVE THE PREVIEW.',
-    'form.submitPreview': 'REQUEST FREE QUOTE & PREVIEW',
-    'form.submittingPreview': 'PROCESSING YOUR REQUEST...',
-    'form.previewReassurance': '✓ 100% Free & No Commitment • ✓ Exact timeline • ✓ Response within 24 hours.',
-    'form.requiredReminder': 'Please fill in the required fields marked with an asterisk to proceed.',
-    'form.successTitle': 'REQUEST SENT SUCCESSFULLY!',
-    'form.successDesc': 'We will review your project and deliver a tailored preview crafted for your business.',
-    'form.sendAnother': 'SEND ANOTHER REQUEST',
-    'form.err.email': 'Please enter a valid email address (e.g. contact@company.com)',
-    'form.err.phone': 'Please enter a valid WhatsApp or phone number',
-    'form.err.required': 'Please check all required fields marked with an asterisk (*).',
+    title: 'Antony Carrion — Web Designer & Vibe Coder | Torino',
+    description:
+      'Portfolio di Antony Carrion, Web Designer & Vibe Coder a Torino. Siti web su misura, landing page ed e-commerce veloci (< 0.8s) progettati per convertire.',
   },
   es: {
-    'nav.home': 'INICIO',
-    'nav.about': 'SOBRE MÍ',
-    'nav.services': 'SERVICIOS',
-    'nav.projects': 'PORTFOLIO',
-    'nav.process': 'PROCESO',
-    'nav.contact': 'CONTACTO',
-    'nav.cta': 'HABLEMOS',
-    'nav.quoteBtn': 'PRESUPUESTO GRATUITO',
-    'hero.badge': 'DISPONIBLE PARA NUEVOS PROYECTOS',
-    'hero.title1': 'WEB DESIGNER &',
-    'hero.title2': 'VIBE CODER',
-    'hero.subtitle': 'Combino dirección visual de alto impacto y vibe coding de nueva generación. Creo sitios web y experiencias digitales a medida, ultra veloces y con una estética magnética: diseñados para captar la atención y convertir visitantes en clientes.',
-    'hero.cta': 'PEDIR PRESUPUESTO GRATUITO',
-    'hero.secondaryCta': 'VER PORTFOLIO',
-    'hero.trustBadge': '⚡ Vibe Coding y Carga < 0.8s • 💬 Respuesta rápida • 🎯 100% A Medida',
-    'hero.viewWork': 'VER MI TRABAJO',
-    'form.name': 'TU NOMBRE O EMPRESA *',
-    'form.namePlaceholder': 'Ej. Juan Pérez',
-    'form.contact': 'WHATSAPP O TELÉFONO *',
-    'form.contactPlaceholder': '+34 ... o número de WhatsApp',
-    'form.project': 'TIPO DE PROYECTO',
-    'form.website': 'SITIO WEB ACTUAL (OPCIONAL)',
-    'form.websitePlaceholder': 'Ej. www.tusitio.com',
-    'form.budget': 'PRESUPUESTO PROMEDIO',
-    'form.message': 'TU MENSAJE',
-    'form.messagePlaceholder': 'Describe brevemente los objetivos, funciones requeridas o plazos...',
-    'form.submit': 'ENVIAR MENSAJE',
-    'form.submitting': 'ENVIANDO...',
-    'form.success': '¡MENSAJE ENVIADO CON ÉXITO!',
-    'form.successSub': 'He recibido tu solicitud. Te responderé en unas pocas horas.',
-    'form.sendNew': 'ENVIAR OTRO MENSAJE',
-    'form.currency': '$',
-    'footer.rights': 'Todos los derechos reservados.',
-    'footer.toTop': 'VOLVER ARRIBA',
-    'whatsapp.tooltip': '🟢 En línea • Chatea en WhatsApp',
-    'whatsapp.aria': 'Contáctame por WhatsApp',
-    'modal.discuss': 'DISCUTIR EL PROYECTO',
-    'modal.discussSub': 'Rellena el brief o escribe directamente por WhatsApp',
-    'modal.guarantee': 'Garantizo el cumplimiento de plazos, código limpio y 30 días de soporte técnico gratuito tras el lanzamiento.',
-    'modal.bio': 'BIOGRAFÍA Y FORMACIÓN',
-    'contacts.title': 'CONTACTOS',
-    'contacts.subtitle': 'CREO SITIOS QUE TRABAJAN PARA TU NEGOCIO',
-    'contacts.text': '¿Tienes un proyecto por desarrollar o quieres optimizar tu negocio online? Rellena el formulario o contáctame ahora.',
-    'contacts.city': 'CIUDAD',
-    'contacts.write': 'ESCRÍBEME UN MENSAJE',
-    'tech.title': 'TECNOLOGÍAS',
-    'tech.ready1': 'EL PROYECTO LISTO COMIENZA ',
-    'tech.ready2': 'AQUÍ',
-    'tech.discuss': 'Discutiremos tu idea, las opciones y la propuesta comercial.',
-    'tech.writeMe': 'ESCRÍBEME',
-    'tech.response': 'Respuesta garantizada en 24 horas',
-    'thanks': 'GRACIAS',
-    'received': '¡HA SIDO RECIBIDA!',
-
-    'about.p1': '¡Hola! Soy Antony Carrion, Web Designer y Vibe Coder basado en Italia.',
-    'about.p2': 'Obtuve mi diploma en el Instituto Superior Ettore Majorana de Grugliasco, donde adquirí una sólida formación técnica, lógica y analítica. Esta base académica fue el trampolín para dedicarme con rigor al desarrollo frontend, la programación backend y la creación de arquitecturas digitales escalables.',
-    'about.p3': 'Hoy uno diseño visual de élite y vibe coding para crear soluciones digitales a medida: desde landing pages cautivadoras hasta sitios corporativos y tiendas online, diseñados para convertir y destacar visualmente.',
-    'about.eduTitle': 'FORMACIÓN Y DIPLOMA',
-    'about.eduName': 'INSTITUTO SUPERIOR ETTORE MAJORANA DE GRUGLIASCO',
-    'about.eduDesc': 'Trayectoria de educación técnica superior con enfoque en lógica, metodologías de diseño e informática. Un bagaje formativo que me permite afrontar cada reto de desarrollo web con precisión de ingeniería, velocidad y resolución de problemas estructurada.',
-    'about.f1Title': 'CÓDIGO LIMPIO',
-    'about.f1Desc': 'Maquetación semántica, separación de la lógica, ausencia de pesadas bibliotecas inútiles.',
-    'about.f2Title': 'VELOCIDAD Y SEO',
-    'about.f2Desc': 'Los sitios cargan en menos de 1.2 segundos. Altas puntuaciones en Google PageSpeed (95+).',
-    'about.f3Title': 'PLAZOS 100%',
-    'about.f3Desc': 'Tiempos claros para cada fase. Sin desapariciones y cumplimiento de los plazos acordados.',
-    'about.whatYouGet': 'QUÉ OBTIENES AL ORDENAR UN SITIO:',
-    'about.g1': 'Adaptabilidad para el 100% de pantallas y teléfonos',
-    'about.g2': 'Optimización SEO básica y meta-etiquetas',
-    'about.g3': 'Integración de formularios, solicitudes y notificaciones automáticas',
-    'about.g4': '30 días de soporte técnico gratuito tras la entrega',
-    'about.story': 'DESCUBRE MI HISTORIA',
-    'about.openTo': 'Abierto a nuevos e interesantes proyectos comerciales',
-    'about.discussBtn': 'DISCUTIR TU PROYECTO',
-    'form.type1': 'Landing page',
-    'form.type2': 'Tienda online',
-    'form.type3': 'Sitio corporativo',
-
-    'projects.allTitle': 'TODOS LOS PROYECTOS Y CASOS',
-    'projects.allSub': 'Selección de proyectos y casos de estudio realizados en 2025-2026.',
-    'projects.allCat': 'Todas',
-    'projects.viewLive': 'VER EN VIVO',
-    'portfolio.filter.all': 'TODOS LOS PROYECTOS',
-    'portfolio.filter.hospitality': 'LUJO & HOSTELERÍA',
-    'portfolio.filter.food': 'FOOD & E-COMMERCE',
-    'portfolio.filter.services': 'SERVICIOS & PROFESIONALES',
-    'portfolio.badgeLive': 'LIVE EN VERCEL',
-    'portfolio.ctaTitle': '¿QUIERES UNA WEB CON ESTE NIVEL DE DISEÑO Y RENDIMIENTO?',
-    'portfolio.ctaSub': 'Análisis estratégico gratuito, plazos garantizados y propuesta a medida en 24 horas.',
-    'portfolio.ctaBtn': 'SOLICITA TU PRESUPUESTO',
-
-    'cookie.title': 'Respetamos tu privacidad',
-    'cookie.text': 'Este sitio solo usa herramientas técnicas necesarias para su funcionamiento (idioma, preferencias) y, solo con tu consentimiento, estadísticas anónimas de visitas. Ninguna cookie publicitaria o de perfilado.',
-    'cookie.acceptAll': 'ACEPTAR TODAS',
-    'cookie.rejectAll': 'SOLO NECESARIAS',
-    'cookie.customize': 'PERSONALIZAR',
-    'cookie.save': 'GUARDAR PREFERENCIAS',
-    'cookie.necessary': 'Necesarias',
-    'cookie.necessaryDesc': 'Imprescindibles para el funcionamiento del sitio: idioma elegido, preferencias de audio y registro de tus elecciones sobre cookies. No se pueden desactivar.',
-    'cookie.analytics': 'Estadísticas',
-    'cookie.analyticsDesc': 'Vercel Web Analytics: recuento anónimo y agregado de visitas (páginas vistas, país, dispositivo). No usa cookies y no identifica a la persona.',
-    'cookie.alwaysActive': 'Siempre activas',
-    'cookie.readPolicy': 'Leer la Política de Cookies',
-    'legal.privacy': 'Política de Privacidad',
-    'legal.cookies': 'Política de Cookies',
-    'legal.preferences': 'Preferencias de cookies',
-    'legal.close': 'Cerrar',
-    'legal.lastUpdate': 'Última actualización',
-    'form.privacyConsent': 'He leído y acepto la ',
-    'form.privacyLink': 'Política de Privacidad',
-    'form.privacyConsentEnd': ' y consiento el tratamiento de mis datos para ser contactado. *',
-    'form.err.spam': 'Envío bloqueado por el sistema anti-spam.',
-    'form.err.tooFast': 'Envío demasiado rápido. Espera unos segundos e inténtalo de nuevo.',
-    'form.err.cooldown': 'Acabas de enviar un mensaje. Espera un minuto antes de enviar otro.',
-    'form.err.invalid': 'Revisa los datos: introduce un nombre válido y un número de teléfono correcto.',
-    'form.err.network': 'Se produjo un error durante el envío. Inténtalo más tarde o escríbeme por WhatsApp.',
-
-    // Form Preview Request (Customized & Distinct)
-    'form.quickWaTitle': '¿Quieres una respuesta inmediata?',
-    'form.quickWaDesc': 'Chatea con Antony en WhatsApp para un presupuesto rápido o consulta.',
-    'form.previewTitle': 'SOLICITAR PRESUPUESTO & DEMO DEL PROYECTO',
-    'form.previewSubtitle': 'Análisis estratégico gratuito, plazos claros y propuesta adaptada a tu negocio.',
-    'form.fullName': 'NOMBRE Y APELLIDO',
-    'form.fullNamePlaceholder': 'Ej. Carlos Mendoza',
-    'form.fullNameHelper': 'Tu nombre o responsable del proyecto *',
-    'form.emailLabel': 'CORREO ELECTRÓNICO',
-    'form.emailPlaceholder': 'contacto@empresa.com',
-    'form.emailHelper': 'Dirección de email donde recibir la propuesta *',
-    'form.phoneLabel': 'WHATSAPP / TELÉFONO',
-    'form.phonePlaceholder': '+34 612 345 678',
-    'form.phoneHelper': 'Para enviarte la demo o aclarar detalles rápidos *',
-    'form.activityCity': 'ACTIVIDAD, MARCA O ESTUDIO & CIUDAD',
-    'form.activityCityPlaceholder': 'Ej. Clínica en Madrid / Marca de moda en Barcelona',
-    'form.activityCityHelper': 'Sector de tu negocio y ciudad de referencia *',
-    'form.interestsTitle': '¿QUÉ NECESITAS DESARROLLAR?',
-    'form.interestsOptional': '(selecciona una o varias opciones)',
-    'form.interest.website': 'Sitio Corporativo / Web',
-    'form.interest.ecommerce': 'Shopify / E-Commerce',
-    'form.interest.software': 'Web App a medida',
-    'form.interest.ai': 'IA & Automatizaciones',
-    'form.interest.seo': 'SEO & Posicionamiento',
-    'form.hasSite': '¿TIENES YA UNA WEB A RENOVAR O COMIENZAS DE CERO?',
-    'form.hasSitePlaceholder': "Pega el enlace actual o escribe 'nuevo desde cero'",
-    'form.hasSiteHelper': 'Indica tu dominio actual o especifica que partes de cero *',
-    'form.mainGoal': '¿CUÁL ES EL OBJETIVO PRINCIPAL DEL PROYECTO?',
-    'form.mainGoalPlaceholder': 'Ej. captar clientes cualificados, multiplicar las ventas online, transmitir exclusividad, solidez y máxima confianza...',
-    'form.mainGoalHelper': '¿Qué resultado clave quieres conseguir con este nuevo sitio web? *',
-    'form.optionalBrandToggle': '▼ ¿TIENES YA LOGO, PERFIL DE INSTAGRAM O MATERIALES? (OPCIONAL)',
-    'form.businessName': 'NOMBRE OFICIAL DE LA MARCA',
-    'form.businessNamePlaceholder': 'Ej. Nova Studio / Atelier Barcelona',
-    'form.instagram': 'PERFIL DE INSTAGRAM O RED SOCIAL',
-    'form.instagramPlaceholder': '@tumarca',
-    'form.logoLink': 'ENLACE A RECURSOS O LOGO',
-    'form.logoLinkPlaceholder': 'Enlace a Drive, Dropbox o carpeta cloud con los logos',
-    'form.uploadLabel': 'SUBE TU LOGO O ARCHIVOS GRÁFICOS',
-    'form.uploadHint': 'Arrastra aquí o haz clic para subir (PNG, JPG, SVG, PDF, ZIP hasta 10MB)',
-    'form.uploadOrLink': 'O PEGA UN ENLACE A DRIVE / DROPBOX',
-    'form.uploadSelected': 'Archivo listo para subir',
-    'form.uploadRemove': 'Eliminar archivo',
-    'form.err.fileSize': 'El archivo seleccionado supera el límite máximo de 10MB.',
-    'form.optionalLabel': '(opcional)',
-    'form.privacyCheckboxPre': 'HE LEÍDO LA ',
-    'form.privacyCheckboxLink': 'POLÍTICA DE PRIVACIDAD',
-    'form.privacyCheckboxPost': ' Y ACEPTO EL TRATAMIENTO DE MIS DATOS PARA RECIBIR LA PROPUESTA.',
-    'form.submitPreview': 'SOLICITAR PRESUPUESTO & DEMO GRATUITA',
-    'form.submittingPreview': 'PREPARANDO SOLICITUD...',
-    'form.previewReassurance': '✓ 100% Gratuito y sin compromiso • ✓ Plazos garantizados • ✓ Respuesta en menos de 24 horas.',
-    'form.requiredReminder': 'Rellena los campos obligatorios marcados con asterisco para continuar.',
-    'form.successTitle': '¡SOLICITUD ENVIADA CON ÉXITO!',
-    'form.successDesc': 'Analizaremos tu proyecto y te enviaremos la propuesta previa adaptada a tu negocio.',
-    'form.sendAnother': 'ENVIAR OTRA SOLICITUD',
-    'form.err.email': 'Introduce un correo electrónico válido (ej. contacto@empresa.com)',
-    'form.err.phone': 'Introduce un número de WhatsApp o teléfono válido',
-    'form.err.required': 'Revisa los campos obligatorios marcados con asterisco (*).',
-  }
+    title: 'Antony Carrion — Web Designer & Vibe Coder | Turín & Remoto',
+    description:
+      'Portfolio de Antony Carrion, Web Designer & Vibe Coder. Sitios web a medida, landing pages y tiendas online rápidas (< 0.8s) diseñadas para convertir.',
+  },
 };
 
-export const LanguageProvider: React.FC<{children: React.ReactNode}> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>('it');
+function getInitialLanguage(): Language {
+  if (typeof window === 'undefined') return 'it';
+  try {
+    const param = new URLSearchParams(window.location.search).get('lang');
+    if (param === 'it' || param === 'es') return param;
+    const saved = localStorage.getItem('app_lang');
+    if (saved === 'it' || saved === 'es') return saved;
+  } catch {
+    /* ignore storage errors */
+  }
+  return 'it';
+}
+
+function syncDocumentMeta(lang: Language) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lang;
+  const meta = META_BY_LANG[lang];
+  document.title = meta.title;
+  const descEl = document.querySelector('meta[name="description"]');
+  if (descEl) descEl.setAttribute('content', meta.description);
+}
+
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [language, setLanguageState] = useState<Language>(getInitialLanguage);
 
   useEffect(() => {
-    const saved = localStorage.getItem('app_lang') as Language;
-    if (saved && ['it', 'es'].includes(saved)) {
-      setLanguageState(saved);
-    }
-  }, []);
+    syncDocumentMeta(language);
+  }, [language]);
 
   const setLanguage = (lang: Language) => {
     if (lang === language) return;
     const activeEl = document.activeElement as HTMLElement | null;
-    const update = () => {
+
+    const applyUpdate = () => {
       flushSync(() => {
         setLanguageState(lang);
       });
-      localStorage.setItem('app_lang', lang);
-      document.documentElement.lang = lang;
+      try {
+        localStorage.setItem('app_lang', lang);
+      } catch {
+        /* ignore */
+      }
+      syncDocumentMeta(lang);
     };
 
     const docWithVT = document as Document & {
@@ -543,22 +85,20 @@ export const LanguageProvider: React.FC<{children: React.ReactNode}> = ({ childr
       docWithVT.startViewTransition &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      const transition = docWithVT.startViewTransition(update);
+      const transition = docWithVT.startViewTransition(applyUpdate);
       transition.finished.finally(() => {
         activeEl?.focus?.({ preventScroll: true });
       });
     } else {
-      update();
+      applyUpdate();
       activeEl?.focus?.({ preventScroll: true });
     }
   };
 
-  const t = (key: string): string => {
-    return (translations[language] as any)[key] || key;
-  };
+  const content = getPortfolioContent(language);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, content }}>
       {children}
     </LanguageContext.Provider>
   );
@@ -566,7 +106,7 @@ export const LanguageProvider: React.FC<{children: React.ReactNode}> = ({ childr
 
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error('useLanguage must be used within a LanguageProvider');
   }
   return context;

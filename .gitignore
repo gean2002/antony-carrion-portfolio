@@ -7,3 +7,10 @@ coverage/
 .env*
 !.env.example
 .vercel
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+# Local audit screenshots, agent skills, and unoptimized raw source media
+.impeccable/
+.claude/
+asset/
+public/video/hero-bg.mp4

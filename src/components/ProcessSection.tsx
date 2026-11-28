@@ -1,100 +1,165 @@
-import React from 'react';
-import { getPortfolioData } from '../data/portfolioData';
+import React, { useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { playTechBlip } from '../utils/audio';
-import { ChevronRight, MessageSquare, Compass, Code, ShieldCheck, Rocket } from 'lucide-react';
+import {
+  IconMessageSquare,
+  IconCompass,
+  IconTerminal,
+  IconShieldCheck,
+  IconRocket,
+} from './Icons';
 
 export const ProcessSection: React.FC = () => {
-  const { language, t } = useLanguage();
-  const PORTFOLIO_DATA = getPortfolioData(language);
+  const { content } = useLanguage();
+  const sectionRef = useRef<HTMLElement>(null);
+  const pathRef = useRef<SVGLineElement>(null);
 
-  const getStepIcon = (index: number) => {
-    const baseCls = "w-6 h-6 sm:w-7 sm:h-7 text-red-500 group-hover:text-red-300 transition-colors duration-300";
-    switch (index) {
-      case 0: return <MessageSquare className={`${baseCls} anim-icon-chat`} />;
-      case 1: return <Compass className={`${baseCls} anim-icon-compass`} />;
-      case 2: return <Code className={`${baseCls} anim-icon-code`} />;
-      case 3: return <ShieldCheck className={`${baseCls} anim-icon-shield`} />;
-      case 4: return <Rocket className={`${baseCls} anim-icon-rocket`} />;
-      default: return <Code className={`${baseCls} anim-icon-code`} />;
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const line = pathRef.current;
+    if (!line) return;
+
+    const totalLength = 1000;
+    line.style.strokeDasharray = `${totalLength}`;
+
+    if (mq.matches) {
+      line.style.strokeDashoffset = '0';
+      return;
+    }
+
+    let rafId: number | null = null;
+    const updateLine = () => {
+      rafId = null;
+      const section = sectionRef.current;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const start = window.innerHeight * 0.78;
+      const end = window.innerHeight * 0.22;
+      const span = rect.height - (start - end);
+      const raw = (start - rect.top) / Math.max(1, rect.height * 0.85);
+      const progress = Math.min(1, Math.max(0, raw));
+      line.style.strokeDashoffset = `${(totalLength * (1 - progress)).toFixed(1)}`;
+      void span;
+    };
+
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(updateLine);
+    };
+
+    updateLine();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const renderStepIcon = (idx: number) => {
+    const cls = 'w-5 h-5 text-[#0A0A0C]';
+    switch (idx) {
+      case 0:
+        return <IconMessageSquare className={cls} strokeWidth={1.5} />;
+      case 1:
+        return <IconCompass className={cls} strokeWidth={1.5} />;
+      case 2:
+        return <IconTerminal className={cls} strokeWidth={1.5} />;
+      case 3:
+        return <IconShieldCheck className={cls} strokeWidth={1.5} />;
+      case 4:
+        return <IconRocket className={cls} strokeWidth={1.5} />;
+      default:
+        return <IconTerminal className={cls} strokeWidth={1.5} />;
     }
   };
 
   return (
     <section
       id="process"
-      data-wow="process"
-      className="relative pt-8 sm:pt-10 pb-10 sm:pb-14 bg-[#040404] border-t border-white/5"
+      ref={sectionRef}
+      className="bg-[#F4F3EE] text-[#0A0A0C] py-20 sm:py-28 border-t border-[#0A0A0C]/12 scroll-mt-20"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          {/* LEFT: Sticky Heading Column */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] leading-[1.06] text-[#0A0A0C]">
+              {content.processSection.sectionTitle}
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-[#52525B] leading-relaxed max-w-sm">
+              {content.processSection.subtitle}
+            </p>
+          </div>
 
-        {/* Section Header */}
-        <div className="flex items-center gap-3 mb-6 sm:mb-8">
-          <span className="wow-accent-bar w-1 h-6 bg-red-600 rounded-sm" />
-          <h2 className="font-heading font-bold text-lg sm:text-xl tracking-widest text-white uppercase">
-            <span className="wow-title-text">{t('nav.process')}</span>
-          </h2>
-        </div>
+          {/* RIGHT: Vertical Timeline with Scroll-Drawn SVG Line */}
+          <div className="lg:col-span-8 relative pl-8 sm:pl-12">
+            {/* Background track + active #FF4500 SVG stroke-dashoffset line */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 2 1000"
+              preserveAspectRatio="none"
+              className="absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] h-[calc(100%-16px)] overflow-visible"
+            >
+              <line
+                x1="1"
+                y1="0"
+                x2="1"
+                y2="1000"
+                stroke="rgba(10,10,12,0.12)"
+                strokeWidth="2"
+              />
+              <line
+                ref={pathRef}
+                x1="1"
+                y1="0"
+                x2="1"
+                y2="1000"
+                stroke="#FF4500"
+                strokeWidth="2"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+              />
+            </svg>
 
-        {/* 5 steps horizontal layout with travelling pipeline laser beam */}
-        <div className="relative grid grid-cols-1 md:grid-cols-5 gap-0 border border-white/10 bg-[#08090c] shadow-xl shadow-black/60 rounded-sm overflow-hidden">
-          {/* Travelling red energy beam along the top edge */}
-          <div aria-hidden="true" className="wow-pipeline-beam" />
+            <ol className="divide-y divide-[#0A0A0C]/12 border-t border-b border-[#0A0A0C]/12">
+              {content.processSection.steps.map((step, idx) => (
+                <li key={step.step} className="relative py-7 sm:py-8">
+                  {/* Timeline Node Dot */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[25px] sm:-left-[37px] top-9 w-3 h-3 rounded-full bg-[#F4F3EE] border-2 border-[#FF4500]"
+                  />
 
-          {PORTFOLIO_DATA.processSteps.map((step, idx) => {
-            const isLast = idx === PORTFOLIO_DATA.processSteps.length - 1;
-            return (
-              <div
-                key={step.step}
-                style={{ '--stagger': idx } as React.CSSProperties}
-                onClick={() => playTechBlip()}
-                className={`wow-step-card relative flex items-center gap-4 p-5 sm:p-6 lg:p-5 xl:p-6 min-h-[115px] sm:min-h-[125px] cursor-pointer group hover:bg-[#11121a] ${
-                  !isLast ? 'border-b md:border-b-0 md:border-r border-white/10' : ''
-                }`}
-              >
-                {/* Top active laser bar on hover */}
-                <div
-                  aria-hidden="true"
-                  className="absolute top-0 left-0 right-0 h-[2px] w-0 group-hover:w-full bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.95)] transition-all duration-300"
-                />
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-lg bg-[#EAE8E1] border border-[#0A0A0C]/10 flex items-center justify-center shrink-0 mt-0.5">
+                        {renderStepIcon(idx)}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono-tech text-xs font-bold text-[#C83400]">
+                            {step.step}
+                          </span>
+                          <h4 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[#0A0A0C]">
+                            {step.title}
+                          </h4>
+                        </div>
+                        <p className="mt-2 text-sm sm:text-base text-[#3F3F46] leading-relaxed">
+                          {step.description}
+                        </p>
+                        <p className="mt-1.5 text-xs sm:text-sm text-[#52525B] leading-relaxed">
+                          {step.details}
+                        </p>
+                      </div>
+                    </div>
 
-                {/* Subtle step number watermark in top-right corner */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-2.5 right-3.5 font-mono text-[10px] font-bold tracking-widest text-white/15 group-hover:text-red-500/80 transition-colors select-none"
-                >
-                  {step.step}
-                </span>
-
-                {/* Red Cyberpunk Icon Badge with subtle hover lift and glow */}
-                <div className="relative z-10 w-13 h-13 sm:w-14 sm:h-14 shrink-0 bg-[#22070a] border border-red-700/60 group-hover:border-red-400 group-hover:bg-[#32080d] group-hover:scale-110 group-hover:shadow-[0_0_22px_rgba(239,68,68,0.45)] rounded flex items-center justify-center transition-all duration-300 shadow-md shadow-red-950/40">
-                  {getStepIcon(idx)}
-                </div>
-
-                {/* Text Content */}
-                <div className="relative z-10 min-w-0 flex-1">
-                  <h3 className="font-heading font-bold text-sm sm:text-[15px] tracking-wider text-white group-hover:text-red-400 uppercase transition-colors">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-[13px] text-zinc-400 group-hover:text-zinc-300 font-body leading-snug line-clamp-3 transition-colors">
-                    {step.description}
-                  </p>
-                </div>
-
-                {/* Animated wave arrow between steps */}
-                {!isLast && (
-                  <div
-                    style={{ '--stagger': idx } as React.CSSProperties}
-                    className="wow-step-arrow hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
-                  >
-                    <ChevronRight className="w-5 h-5 text-red-600/90 stroke-[2.5]" />
+                    <span className="font-mono-tech text-xs px-3 py-1 rounded-full bg-[#EAE8E1] text-[#0A0A0C] shrink-0 self-start">
+                      {step.duration}
+                    </span>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-
       </div>
     </section>
   );

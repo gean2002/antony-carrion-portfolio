@@ -3,196 +3,169 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { VibeMonolithScrubber } from './components/VibeMonolithScrubber';
 import { AboutAndServices } from './components/AboutAndServices';
 import { ProjectsSection } from './components/ProjectsSection';
-import { AllProjectsPage } from './components/AllProjectsPage';
 import { ProcessSection } from './components/ProcessSection';
 import { TechAndCtaSection } from './components/TechAndCtaSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactsSection } from './components/ContactsSection';
-import { ParticleBackground } from './components/ParticleBackground';
-import { ContactModal } from './components/ContactModal';
 import { AboutModal } from './components/AboutModal';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
-import { CyberGlowCursor } from './components/CyberGlowCursor';
-import { WhatsAppButton } from './components/WhatsAppButton';
-import { CookieBanner } from './components/CookieBanner';
-import { ScrollEffects } from './components/ScrollEffects';
 import { LegalModal, LegalTab } from './components/LegalModal';
-import { Analytics } from '@vercel/analytics/react';
-import { Service, Project } from './data/portfolioData';
-import { getSoundEnabled, setSoundEnabled } from './utils/audio';
+import { CookieBanner } from './components/CookieBanner';
+import { WhatsAppButton } from './components/WhatsAppButton';
+import { ProjectItem, ServiceItem } from './content/portfolio-data';
 import { ConsentState, getStoredConsent } from './utils/consent';
 
 export default function App() {
-  const [soundEnabled, setSound] = useState<boolean>(getSoundEnabled());
-  const [isContactModalOpen, setIsContactModalOpen] = useState<boolean>(false);
-  const [isAboutModalOpen, setIsAboutModalOpen] = useState<boolean>(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [selectedServiceForBrief, setSelectedServiceForBrief] = useState<string | undefined>(undefined);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
-  const [forceCookiePrefs, setForceCookiePrefs] = useState<boolean>(false);
+  const [forceCookiePrefs, setForceCookiePrefs] = useState(false);
   const [consent, setConsent] = useState<ConsentState | null>(() => getStoredConsent());
-  const [currentPage, setCurrentPage] = useState<'home' | 'portfolio'>(() => {
-    if (typeof window !== 'undefined') {
-      const p = window.location.pathname.toLowerCase();
-      if (p === '/portfolio' || p === '/progetti') return 'portfolio';
-    }
-    return 'home';
-  });
+  const [preselectedInterest, setPreselectedInterest] = useState<string | undefined>(undefined);
+  const [preselectedNote, setPreselectedNote] = useState<string | undefined>(undefined);
+  const scrollLineRef = useRef<HTMLDivElement>(null);
 
+  // Global top progress hairline (compositor scaleX only, zero React re-renders)
   useEffect(() => {
-    const handlePopState = () => {
-      const p = window.location.pathname.toLowerCase();
-      if (p === '/portfolio' || p === '/progetti') {
-        setCurrentPage('portfolio');
-      } else {
-        setCurrentPage('home');
-      }
+    let rafId: number | null = null;
+    const updateProgress = () => {
+      rafId = null;
+      const el = scrollLineRef.current;
+      if (!el) return;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      el.style.transform = `scaleX(${ratio.toFixed(4)})`;
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  const navigateTo = (page: 'home' | 'portfolio', targetSection?: string) => {
-    if (page === 'portfolio') {
-      window.history.pushState({}, '', '/portfolio');
-      setCurrentPage('portfolio');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      window.history.pushState({}, '', '/');
-      setCurrentPage('home');
-      if (targetSection) {
-        setTimeout(() => {
-          const el = document.getElementById(targetSection);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+  const scrollToSection = (sectionId: string) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
+
+    if (sectionId === 'hero') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+
+    const target = document.getElementById(sectionId);
+    if (target) {
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 72;
+      const top = Math.max(
+        0,
+        target.getBoundingClientRect().top + window.scrollY - headerHeight
+      );
+      window.scrollTo({ top, behavior });
     }
   };
 
-  const handleToggleSound = () => {
-    const next = !soundEnabled;
-    setSound(next);
-    setSoundEnabled(next);
+  const handleSelectService = (service: ServiceItem) => {
+    const map: Record<ServiceItem['id'], string> = {
+      'web-dev': 'website',
+      markup: 'website',
+      ecommerce: 'ecommerce',
+      support: 'seo',
+    };
+    setPreselectedInterest(map[service.id] || 'website');
+    scrollToSection('contacts');
   };
 
-  const handleSelectService = (service: Service) => {
-    setSelectedServiceForBrief(service.title);
-    setIsContactModalOpen(true);
-  };
-
-  const handleOpenContact = (serviceTitle?: string) => {
-    setSelectedServiceForBrief(serviceTitle);
-    setIsContactModalOpen(true);
+  const handleRequestSimilarProject = (project: ProjectItem) => {
+    if (project.filterGroup === 'food') {
+      setPreselectedInterest('ecommerce');
+    } else {
+      setPreselectedInterest('website');
+    }
+    setPreselectedNote(`Progetto simile a ${project.title} (${project.category})`);
+    scrollToSection('contacts');
   };
 
   return (
-    <div className="relative min-h-screen bg-[#030303] text-zinc-100 selection:bg-red-600 selection:text-white font-body">
-      {/* Subtle Atmospheric Digital Particle & Embers Canvas */}
-      <ParticleBackground />
+    <div className="relative min-h-screen bg-[#0A0A0C] text-[#F4F3EE] font-body">
+      {/* Top Signal Orange Scroll Hairline */}
+      <div ref={scrollLineRef} aria-hidden="true" className="scroll-hairline" />
 
-      {/* Cyberpunk ambient laser glow cursor on desktop */}
-      <CyberGlowCursor />
-
-      {/* Scroll progress bar + scroll-reveal fallbacks */}
-      <ScrollEffects />
-
-      {/* Top Navigation Bar */}
+      {/* ACT 1: Minimal Floating Header */}
       <Navbar
-        onOpenContact={() => handleOpenContact()}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-        currentPage={currentPage}
-        onNavigate={navigateTo}
+        onQuoteClick={() => scrollToSection('contacts')}
+        onNavigateSection={scrollToSection}
       />
 
-      {currentPage === 'portfolio' ? (
-        <AllProjectsPage
-          onSelectProject={(project) => setSelectedProject(project)}
-          onOpenContact={() => handleOpenContact()}
-          onBackToHome={() => navigateTo('home')}
+      <main>
+        {/* ACT 1: Monumental Hero (Dark #0A0A0C) */}
+        <HeroSection
+          onPrimaryCta={() => scrollToSection('contacts')}
+          onSecondaryCta={() => scrollToSection('projects')}
         />
-      ) : (
-        /* Main Single Long Scroll Webpage Canvas */
-        <main className="relative z-10 flex flex-col">
-          {/* 1. HERO SECTION */}
-          <HeroSection onOpenContact={() => handleOpenContact()} />
 
-          {/* 2. ABOUT & SERVICES (CHI SONO / SERVIZI) */}
-          <AboutAndServices
-            onOpenAboutModal={() => setIsAboutModalOpen(true)}
-            onSelectService={handleSelectService}
-          />
+        {/* ACT 2: Apple-Style Frame Sequence Scrubber (Dark #0A0A0C, 240vh) */}
+        <VibeMonolithScrubber />
 
-          {/* 3. PROJECTS (PORTFOLIO - 3 in primo piano) */}
-          <ProjectsSection
-            onSelectProject={(project) => setSelectedProject(project)}
-            onViewAllProjects={() => navigateTo('portfolio')}
-            onOpenContact={() => handleOpenContact()}
-          />
+        {/* ACT 3: Polarity Inversion to Light (#F4F3EE) — About + Interactive Services */}
+        <AboutAndServices
+          onOpenAboutModal={() => setIsAboutModalOpen(true)}
+          onSelectService={handleSelectService}
+        />
 
-          {/* 4. WORK PROCESS (FASI DI LAVORO) */}
-          <ProcessSection />
+        {/* ACT 4: Portfolio Gallery Stage (Dark #0A0A0C) — 3 Sticky Cards + 7-Project Archive */}
+        <ProjectsSection onSelectProject={(p) => setSelectedProject(p)} />
 
-          {/* 5. TECHNOLOGIES & CALL TO ACTION (TECNOLOGIE & CTA) */}
-          <TechAndCtaSection onOpenContact={() => handleOpenContact()} />
+        {/* ACT 5: Process Timeline (01-05) + Tech Stack + Volcanic CTA (Light #F4F3EE) */}
+        <ProcessSection />
+        <TechAndCtaSection onOpenContact={() => scrollToSection('contacts')} />
 
-          {/* 6. FAQ (DOMANDE FREQUENTI & RISPOSTE CHIARE) */}
-          <FaqSection />
+        {/* ACT 6: Editorial FAQ + High-Conversion Quote Form (Light #F4F3EE) + Dark Footer */}
+        <FaqSection />
+        <ContactsSection
+          preselectedInterest={preselectedInterest}
+          preselectedNote={preselectedNote}
+          onOpenLegal={(tab) => setLegalTab(tab)}
+          onOpenCookiePreferences={() => setForceCookiePrefs(true)}
+        />
+      </main>
 
-          {/* 7. CONTACTS (CONTATTI & LAPTOP MOCKUP) */}
-          <ContactsSection
-            onOpenContactModal={() => handleOpenContact()}
-            onOpenLegal={(tab) => setLegalTab(tab)}
-            onOpenCookiePreferences={() => setForceCookiePrefs(true)}
-          />
-        </main>
-      )}
-
-      {/* MODALS */}
-      {/* Project Case Study / Detail Modal */}
+      {/* Modals */}
       <ProjectDetailModal
         project={selectedProject}
         isOpen={!!selectedProject}
         onClose={() => setSelectedProject(null)}
-        onRequestSimilar={(title) => {
-          setSelectedProject(null);
-          handleOpenContact(title);
-        }}
+        onRequestSimilar={handleRequestSimilarProject}
       />
 
-      {/* Discuss Project & Brief Modal */}
-      <ContactModal
-        isOpen={isContactModalOpen}
-        onClose={() => setIsContactModalOpen(false)}
-        initialService={selectedServiceForBrief}
-        onOpenPrivacy={() => setLegalTab('privacy')}
-      />
-
-      {/* Extended About Antony Modal */}
       <AboutModal
         isOpen={isAboutModalOpen}
         onClose={() => setIsAboutModalOpen(false)}
-        onDiscussProject={() => {
-          setIsAboutModalOpen(false);
-          handleOpenContact();
-        }}
+        onDiscussProject={() => scrollToSection('contacts')}
       />
 
-      {/* Privacy & Cookie Policy Modal */}
       <LegalModal
         tab={legalTab}
         onChangeTab={setLegalTab}
         onClose={() => setLegalTab(null)}
       />
 
-      {/* GDPR / ePrivacy Cookie Consent Banner */}
+      {/* Privacy-First Cookie Banner */}
       <CookieBanner
         forceOpen={forceCookiePrefs}
         onForceOpenHandled={() => setForceCookiePrefs(false)}
@@ -200,10 +173,10 @@ export default function App() {
         onOpenPolicy={() => setLegalTab('cookies')}
       />
 
-      {/* Floating WhatsApp Action Button (Pallino) */}
+      {/* Discreet Floating WhatsApp Button (Auto-hides over mobile form) */}
       <WhatsAppButton />
 
-      {/* Vercel Web Analytics — loaded ONLY when the user grants analytics consent */}
+      {/* Vercel Web Analytics — mounted ONLY after explicit analytics consent */}
       {consent?.analytics && <Analytics />}
     </div>
   );

@@ -1,233 +1,221 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioData } from '../data/portfolioData';
+import { useLanguage } from '../context/LanguageContext';
+import { ASSETS } from '../content/portfolio-data';
 import { playSubtleClick } from '../utils/audio';
-import { Volume2, VolumeX, Menu, X, Send, Phone, Globe } from 'lucide-react';
-import { useLanguage, Language } from '../context/LanguageContext';
+import { IconMenu, IconX, IconArrowUpRight } from './Icons';
 
 interface NavbarProps {
-  onOpenContact: () => void;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
-  currentPage?: 'home' | 'portfolio';
-  onNavigate?: (page: 'home' | 'portfolio', targetSection?: string) => void;
+  onQuoteClick: () => void;
+  onNavigateSection: (sectionId: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  onOpenContact,
-  soundEnabled,
-  onToggleSound,
-  currentPage = 'home',
-  onNavigate,
-}) => {
-  const { language, setLanguage, t } = useLanguage();
-  const PORTFOLIO_DATA = getPortfolioData(language);
+export const Navbar: React.FC<NavbarProps> = ({ onQuoteClick, onNavigateSection }) => {
+  const { language, setLanguage, content } = useLanguage();
+  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const navLinks = [
-    { id: 'hero', label: t('nav.home') },
-    { id: 'about', label: t('nav.about') },
-    { id: 'services', label: t('nav.services') },
-    { id: 'projects', label: t('nav.projects') },
-    { id: 'process', label: t('nav.process') },
-    { id: 'faq', label: 'FAQ' },
-    { id: 'contacts', label: t('nav.contact') },
+    { id: 'about', label: content.nav.about },
+    { id: 'services', label: content.nav.services },
+    { id: 'projects', label: content.nav.projects },
+    { id: 'process', label: content.nav.process },
+    { id: 'faq', label: content.nav.faq },
+    { id: 'contacts', label: content.nav.contact },
   ];
 
-  const isManualScrolling = React.useRef(false);
-  const scrollTimeout = React.useRef<any>(null);
-
   useEffect(() => {
+    const ids = ['hero', ...navLinks.map((l) => l.id)];
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-
-      if (isManualScrolling.current) return;
-
-      if (window.scrollY < 80) {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      if (y < 120) {
         setActiveSection('hero');
         return;
       }
-
-      const sections = navLinks.map(link => {
-        const el = document.getElementById(link.id);
-        if (!el) return null;
+      for (let i = ids.length - 1; i >= 0; i--) {
+        const el = document.getElementById(ids[i]);
+        if (!el) continue;
         const rect = el.getBoundingClientRect();
-        return {
-          id: link.id,
-          top: rect.top,
-          bottom: rect.bottom,
-        };
-      }).filter(Boolean);
-
-      // Section whose top is closest to navbar area (around 100px)
-      const current = sections.find(s => s && s.top <= 160 && s.bottom >= 100);
-      if (current) {
-        setActiveSection(current.id);
+        if (rect.top <= 160) {
+          setActiveSection(ids[i]);
+          break;
+        }
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
+  const handleLinkClick = (id: string) => {
     playSubtleClick();
     setMobileMenuOpen(false);
-
-    if (currentPage === 'portfolio') {
-      if (id === 'projects') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      onNavigate?.('home', id === 'hero' ? undefined : id);
-      return;
-    }
-
-    setActiveSection(id);
-
-    isManualScrolling.current = true;
-    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-    scrollTimeout.current = setTimeout(() => {
-      isManualScrolling.current = false;
-    }, 800);
-
-    if (id === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    onNavigateSection(id);
   };
 
   return (
     <header
-      className="intro-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#050505]/95 backdrop-blur-md border-b border-white/5 py-2.5 sm:py-3 shadow-2xl shadow-black/80"
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] pt-[env(safe-area-inset-top)] ${
+        scrolled || mobileMenuOpen
+          ? 'bg-[rgba(10,10,12,0.72)] backdrop-blur-md border-b border-white/[0.08]'
+          : 'bg-transparent border-b border-transparent'
+      }`}
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
-        {/* Left Zone: Brand Logo (AC) */}
+      <div
+        className={`max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between gap-4 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          scrolled ? 'translate-y-[-1px] lg:scale-[0.985]' : 'translate-y-0 lg:scale-100'
+        }`}
+      >
+        {/* Left: Monolith Brand Mark */}
         <button
-          onClick={() => scrollTo('hero')}
-          className="flex items-center gap-3 group text-left focus:outline-none cursor-pointer"
-          aria-label="Alla Home"
+          type="button"
+          onClick={() => handleLinkClick('hero')}
+          aria-label={content.nav.homeAria}
+          className="press-tactile inline-flex items-center min-h-[44px] pr-2 text-left cursor-pointer shrink-0"
         >
-          <div className="relative flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-            <img
-              src="/logo-full.png"
-              alt="Antony Carrion Logo"
-              className="h-7 sm:h-9 md:h-10 w-auto object-contain drop-shadow-[0_0_12px_rgba(185,28,28,0.4)]"
-            />
-          </div>
+          <img
+            src={ASSETS.logo.src}
+            width={ASSETS.logo.width}
+            height={ASSETS.logo.height}
+            alt="Antony Carrion — Web Designer"
+            loading="eager"
+            decoding="async"
+            className="h-7 sm:h-9 w-auto object-contain select-none"
+          />
         </button>
 
-        {/* Center Zone: Nav Links */}
-        <nav className="hidden lg:flex items-center gap-8 text-[13px] font-semibold tracking-wider font-heading">
+        {/* Center: Essential Navigation */}
+        <nav
+          aria-label="Navigazione principale"
+          className="hidden lg:flex items-center gap-6 xl:gap-8"
+        >
           {navLinks.map((link) => {
-            const isActive =
-              currentPage === 'portfolio' ? link.id === 'projects' : activeSection === link.id;
+            const isActive = activeSection === link.id;
             return (
               <button
                 key={link.id}
-                onClick={() => scrollTo(link.id)}
-                className={`relative py-1 transition-all duration-200 cursor-pointer ${
+                type="button"
+                onClick={() => handleLinkClick(link.id)}
+                className={`relative py-2 px-1 min-h-[40px] text-sm font-medium transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? 'text-red-500 font-bold drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'text-[#F4F3EE]'
+                    : 'text-[#A1A1AA] hover:text-[#F4F3EE]'
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
                 {isActive && (
-                  <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-red-500 rounded-full shadow-[0_0_10px_rgba(239,68,68,1)]" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-1 right-1 h-[1.5px] bg-[#FF4500]"
+                  />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right Zone: CTA & Language Switch */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Bottone Richiesta Preventivo Gratuito (Desktop & Tablet) */}
-          <button
-            onClick={() => {
-              playSubtleClick();
-              onOpenContact();
-            }}
-            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-heading font-bold text-xs uppercase tracking-wider rounded transition-all duration-200 red-glow cursor-pointer shadow-lg shadow-red-950/60 active:scale-95"
+        {/* Right: Sliding Language Switch (IT/ES) + Single Quote CTA */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="relative inline-grid grid-cols-2 items-center p-1 rounded-full bg-white/[0.06] border border-white/10"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>{t('nav.quoteBtn')}</span>
-          </button>
-
-          {/* Selettore Lingua (Visibile sia su Desktop che su Mobile nella Navbar principale) */}
-          <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded border border-white/10">
-            <button 
-              onClick={() => {
-                playSubtleClick();
-                setLanguage('it');
+            <span
+              aria-hidden="true"
+              style={{
+                transform:
+                  language === 'es'
+                    ? 'translate3d(100%, 0, 0)'
+                    : 'translate3d(0%, 0, 0)',
               }}
-              className={`px-2 py-0.5 text-[10px] font-bold rounded transition-colors ${language === 'it' ? 'bg-red-600 text-white shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'text-zinc-400 hover:text-white'}`}
-            >
-              IT
-            </button>
-            <button 
-              onClick={() => {
-                playSubtleClick();
-                setLanguage('es');
-              }}
-              className={`px-2 py-0.5 text-[10px] font-bold rounded transition-colors ${language === 'es' ? 'bg-red-600 text-white shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'text-zinc-400 hover:text-white'}`}
-            >
-              ES
-            </button>
+              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#F4F3EE] transition-transform duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
+            {(['it', 'es'] as const).map((lang) => {
+              const active = language === lang;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    playSubtleClick();
+                    setLanguage(lang);
+                  }}
+                  className={`relative z-10 px-2.5 py-1 min-h-[32px] min-w-[38px] rounded-full font-mono-tech text-xs font-medium uppercase cursor-pointer transition-colors duration-200 ${
+                    active
+                      ? 'text-[#0A0A0C]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F3EE]'
+                  }`}
+                >
+                  {lang.toUpperCase()}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={() => {
               playSubtleClick();
-              setMobileMenuOpen(!mobileMenuOpen);
+              setMobileMenuOpen(false);
+              onQuoteClick();
             }}
-            aria-label="Menu di navigazione"
-            className="lg:hidden text-zinc-300 hover:text-white p-2 rounded focus:outline-none"
+            className="press-tactile hidden sm:inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full bg-[#FF4500] hover:bg-[#E03D00] text-[#0A0A0C] font-body font-semibold text-xs sm:text-sm cursor-pointer"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6 text-red-500" /> : <Menu className="w-6 h-6" />}
+            <span>{content.nav.quoteBtn}</span>
+            <IconArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playSubtleClick();
+              setMobileMenuOpen((v) => !v);
+            }}
+            aria-expanded={mobileMenuOpen}
+            aria-label={content.nav.menuAria}
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.06] border border-white/10 text-[#F4F3EE] cursor-pointer"
+          >
+            {mobileMenuOpen ? (
+              <IconX className="w-5 h-5" strokeWidth={1.5} />
+            ) : (
+              <IconMenu className="w-5 h-5" strokeWidth={1.5} />
+            )}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-zinc-950/95 border-b border-white/10 px-6 py-6 backdrop-blur-xl animate-in slide-in-from-top-2">
-          <div className="flex flex-col gap-4 font-heading text-sm font-semibold">
+        <div className="lg:hidden bg-[#0A0A0C] border-b border-white/10 px-4 pb-6 pt-2">
+          <nav aria-label="Menu mobile" className="flex flex-col divide-y divide-white/10">
             {navLinks.map((link) => (
               <button
                 key={link.id}
-                onClick={() => scrollTo(link.id)}
-                className={`text-left py-2 border-b border-white/5 transition-colors ${
-                  (currentPage === 'portfolio' ? link.id === 'projects' : activeSection === link.id)
-                    ? 'text-red-500 font-bold'
-                    : 'text-zinc-300 hover:text-white'
-                }`}
+                type="button"
+                onClick={() => handleLinkClick(link.id)}
+                className="flex items-center justify-between py-3.5 min-h-[48px] text-left font-display text-lg font-medium text-[#F4F3EE] cursor-pointer"
               >
-                {link.label}
+                <span>{link.label}</span>
+                <IconArrowUpRight className="w-4 h-4 text-[#FF4500]" />
               </button>
             ))}
-
-            <div className="pt-4 flex flex-col gap-3">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  playSubtleClick();
-                  onOpenContact();
-                }}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-heading font-bold text-xs uppercase tracking-wider rounded transition-all duration-200 red-glow shadow-lg shadow-red-950/60 cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>{t('nav.quoteBtn')}</span>
-              </button>
-            </div>
-          </div>
+          </nav>
+          <button
+            type="button"
+            onClick={() => {
+              playSubtleClick();
+              setMobileMenuOpen(false);
+              onQuoteClick();
+            }}
+            className="press-tactile mt-4 w-full min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E03D00] text-[#0A0A0C] font-body font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>{content.hero.primaryCta}</span>
+            <IconArrowUpRight className="w-4 h-4" strokeWidth={1.75} />
+          </button>
         </div>
       )}
     </header>

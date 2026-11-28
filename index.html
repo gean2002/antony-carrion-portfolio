@@ -1,80 +1,184 @@
 <!doctype html>
-<html lang="it" class="dark scroll-smooth">
+<html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Antony Carrion — Web Designer & Vibe Coder</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0C" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F3EE" />
+    <title>Antony Carrion — Web Designer &amp; Vibe Coder | Torino</title>
+
     <link rel="icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      as="image"
+      href="/hero-cyberpunk.jpg"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/frames/monolith/frame-0001.webp"
+      media="(min-width: 768px)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/frames/monolith-mobile/frame-0001.webp"
+      media="(max-width: 767px)"
+    />
+
     <meta name="google-site-verification" content="WHlk0Ti_NPS9A9Q5Mhw9SoY-uV_v0iyDFK9EnzrEIOo" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="author" content="Antony Carrion" />
-    <meta name="keywords" content="Antony Carrion, web designer, vibe coder, vibe coding, creazione siti web, portfolio web designer, siti web moderni, UX UI designer, landing page, siti vetrina" />
-    <link rel="canonical" href="https://www.antonycarrion.com/" />
-    <meta name="description" content="Portfolio di Antony Carrion, Web Designer & Vibe Coder. Creazione di siti web moderni, ultra-rapidi ed esperienze digitali ad alta conversione." />
-    
-    <!-- Open Graph / Facebook / LinkedIn -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Antony Carrion — Portfolio" />
-    <meta property="og:url" content="https://www.antonycarrion.com/" />
-    <meta property="og:title" content="Antony Carrion — Web Designer & Vibe Coder | Siti Web Moderni e ad Alta Conversione" />
-    <meta property="og:description" content="Portfolio di Antony Carrion, Web Designer & Vibe Coder. Creazione di siti web moderni, ultra-rapidi ed esperienze digitali ad alta conversione." />
-    <meta property="og:image" content="https://www.antonycarrion.com/hero-cyberpunk.jpg" />
-    <meta property="og:locale" content="it_IT" />
+    <meta
+      name="keywords"
+      content="Antony Carrion, web designer Torino, vibe coder, creazione siti web su misura, landing page, e-commerce Shopify, Next.js, portfolio web designer"
+    />
+    <meta
+      name="description"
+      content="Portfolio di Antony Carrion, Web Designer & Vibe Coder a Torino. Siti web su misura, landing page ed e-commerce veloci (< 0.8s) progettati per convertire."
+    />
 
-    <!-- Twitter -->
+    <!-- Canonical & Bilingual hreflang -->
+    <link rel="canonical" href="https://www.antonycarrion.com/" />
+    <link rel="alternate" hreflang="it" href="https://www.antonycarrion.com/" />
+    <link rel="alternate" hreflang="es" href="https://www.antonycarrion.com/?lang=es" />
+    <link rel="alternate" hreflang="x-default" href="https://www.antonycarrion.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Antony Carrion — Web Designer & Vibe Coder" />
+    <meta property="og:url" content="https://www.antonycarrion.com/" />
+    <meta property="og:title" content="Antony Carrion — Web Designer & Vibe Coder | Torino" />
+    <meta
+      property="og:description"
+      content="Siti web su misura, landing page ad alta conversione ed e-commerce veloci realizzati a Torino per clienti in Italia e all'estero."
+    />
+    <meta property="og:image" content="https://www.antonycarrion.com/hero-cyberpunk.jpg" />
+    <meta property="og:image:width" content="1466" />
+    <meta property="og:image:height" content="1073" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:locale:alternate" content="es_ES" />
+
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Antony Carrion — Web Designer & Vibe Coder" />
-    <meta name="twitter:description" content="Portfolio di Antony Carrion, Web Designer & Vibe Coder. Creazione di siti web moderni, ultra-rapidi e ad alta conversione." />
+    <meta
+      name="twitter:description"
+      content="Siti web su misura, landing page ed e-commerce veloci (< 0.8s) progettati per convertire."
+    />
     <meta name="twitter:image" content="https://www.antonycarrion.com/hero-cyberpunk.jpg" />
 
-    <!-- Structured Data (JSON-LD) for Google Rich Snippets -->
+    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Person",
-          "@id": "https://www.antonycarrion.com/#person",
-          "name": "Antony Carrion",
-          "jobTitle": "Web Designer & Vibe Coder",
-          "description": "Specializzato nella progettazione e realizzazione di siti web moderni, veloci e ad alta conversione.",
-          "url": "https://www.antonycarrion.com",
-          "sameAs": [
-            "https://t.me/carrion_antony"
-          ]
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://www.antonycarrion.com/#website",
-          "url": "https://www.antonycarrion.com/",
-          "name": "Antony Carrion — Web Designer",
-          "publisher": {
-            "@id": "https://www.antonycarrion.com/#person"
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://www.antonycarrion.com/#person",
+            "name": "Antony Carrion",
+            "jobTitle": "Web Designer & Vibe Coder",
+            "description": "Web Designer e Vibe Coder freelance con base a Torino, diplomato all'Istituto Superiore Ettore Majorana di Grugliasco, operativo in Italia e all'estero.",
+            "url": "https://www.antonycarrion.com/",
+            "email": "mailto:antonycarrion.dev@gmail.com",
+            "telephone": "+393454184481",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Torino",
+              "addressRegion": "Piemonte",
+              "addressCountry": "IT"
+            },
+            "alumniOf": {
+              "@type": "EducationalOrganization",
+              "name": "Istituto Superiore Ettore Majorana di Grugliasco"
+            },
+            "knowsLanguage": ["it", "es"],
+            "sameAs": [
+              "https://wa.me/393454184481"
+            ]
           },
-          "inLanguage": "it-IT"
-        },
-        {
-          "@type": "ProfessionalService",
-          "@id": "https://www.antonycarrion.com/#service",
-          "name": "Antony Carrion Web Design",
-          "url": "https://www.antonycarrion.com/",
-          "image": "https://www.antonycarrion.com/hero-cyberpunk.jpg",
-          "description": "Servizi professionali di Web Design, Landing Page, e-commerce e sviluppo web personalizzato.",
-          "priceRange": "$$",
-          "telephone": "+393454184481"
-        }
-      ]
-    }
+          {
+            "@type": "WebSite",
+            "@id": "https://www.antonycarrion.com/#website",
+            "url": "https://www.antonycarrion.com/",
+            "name": "Antony Carrion — Web Designer & Vibe Coder",
+            "publisher": {
+              "@id": "https://www.antonycarrion.com/#person"
+            },
+            "inLanguage": ["it-IT", "es-ES"]
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://www.antonycarrion.com/#service",
+            "name": "Antony Carrion — Web Design & Vibe Coding",
+            "url": "https://www.antonycarrion.com/",
+            "image": "https://www.antonycarrion.com/hero-cyberpunk.jpg",
+            "description": "Sviluppo siti web su misura, impaginazione pixel-perfect, negozi online Shopify/Next.js e supporto tecnico evolutivo.",
+            "priceRange": "$$",
+            "telephone": "+393454184481",
+            "email": "antonycarrion.dev@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Torino",
+              "addressRegion": "Piemonte",
+              "addressCountry": "IT"
+            },
+            "areaServed": ["Italia", "España", "Worldwide"],
+            "provider": {
+              "@id": "https://www.antonycarrion.com/#person"
+            },
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Servizi Web Design & Sviluppo",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Sviluppo Siti Web"
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Impaginazione Pixel-Perfect"
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Negozi Online & Shopify"
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Supporto e Miglioramento"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
     </script>
 
     <meta name="referrer" content="strict-origin-when-cross-origin" />
   </head>
-  <body class="bg-black text-zinc-100 antialiased selection:bg-red-600 selection:text-white overflow-x-hidden">
+  <body class="bg-[#0A0A0C] text-[#F4F3EE] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

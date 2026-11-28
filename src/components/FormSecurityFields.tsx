@@ -6,50 +6,73 @@ interface PrivacyConsentFieldProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   onOpenPrivacy: () => void;
-  customLabel?: React.ReactNode;
+  variant?: 'light' | 'dark';
 }
 
-/** Mandatory GDPR consent checkbox for contact forms. */
-export const PrivacyConsentField: React.FC<PrivacyConsentFieldProps> = ({ id, checked, onChange, onOpenPrivacy, customLabel }) => {
-  const { t } = useLanguage();
+export const PrivacyConsentField: React.FC<PrivacyConsentFieldProps> = ({
+  id,
+  checked,
+  onChange,
+  onOpenPrivacy,
+  variant = 'light',
+}) => {
+  const { content } = useLanguage();
+  const isLight = variant === 'light';
+
   return (
-    <div className="flex items-start gap-2.5">
+    <div className="flex items-start gap-3">
       <input
         id={id}
         type="checkbox"
         required
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 w-4 h-4 shrink-0 accent-red-600 cursor-pointer"
+        className={`mt-1 w-5 h-5 shrink-0 rounded border accent-[#FF4500] cursor-pointer ${
+          isLight ? 'border-[#0A0A0C]/30 bg-white' : 'border-white/25 bg-[#121216]'
+        }`}
       />
-      <label htmlFor={id} className="text-[11px] sm:text-xs text-zinc-400 font-body leading-relaxed cursor-pointer">
-        {customLabel || (
-          <>
-            {t('form.privacyConsent')}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenPrivacy();
-              }}
-              className="text-red-400 hover:text-red-300 underline underline-offset-2 cursor-pointer"
-            >
-              {t('form.privacyLink')}
-            </button>
-            {t('form.privacyConsentEnd')}
-          </>
-        )}
+      <label
+        htmlFor={id}
+        className={`text-xs sm:text-sm leading-relaxed cursor-pointer ${
+          isLight ? 'text-[#3F3F46]' : 'text-[#A1A1AA]'
+        }`}
+      >
+        {content.form.privacyPre}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenPrivacy();
+          }}
+          className={`underline underline-offset-2 font-semibold cursor-pointer ${
+            isLight
+              ? 'text-[#C83400] hover:text-[#0A0A0C]'
+              : 'text-[#FF632B] hover:text-[#F4F3EE]'
+          }`}
+        >
+          {content.form.privacyLink}
+        </button>
+        {content.form.privacyPost}{' '}
+        <span className={isLight ? 'text-[#C83400]' : 'text-[#FF632B]'}>*</span>
       </label>
     </div>
   );
 };
 
-/**
- * Invisible honeypot field: hidden from humans (off-screen, not focusable, ignored by screen readers),
- * but automated spam bots fill it in, so their submissions get discarded.
- */
-export const HoneypotField: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => (
-  <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+export const HoneypotField: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+}> = ({ value, onChange }) => (
+  <div
+    aria-hidden="true"
+    style={{
+      position: 'absolute',
+      left: '-10000px',
+      width: 1,
+      height: 1,
+      overflow: 'hidden',
+    }}
+  >
     <label>
       Website
       <input

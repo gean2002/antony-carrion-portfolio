@@ -1,224 +1,369 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { getPortfolioData, Project } from '../data/portfolioData';
-import { ProjectCardPreview } from './ProjectCardPreview';
-import { ExternalLink, ArrowRight, Sparkles, Layers } from 'lucide-react';
+import { ProjectItem } from '../content/portfolio-data';
 import { playSubtleClick } from '../utils/audio';
+import {
+  IconArrowUpRight,
+  IconArrowRight,
+  IconLayers,
+  IconChevronDown,
+} from './Icons';
 
 interface ProjectsSectionProps {
-  onSelectProject?: (project: Project) => void;
-  onViewAllProjects?: () => void;
-  onOpenContact?: () => void;
+  onSelectProject: (project: ProjectItem) => void;
 }
+
+type FilterType = 'all' | 'hospitality' | 'food' | 'services';
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   onSelectProject,
-  onViewAllProjects,
-  onOpenContact,
 }) => {
-  const { language, t } = useLanguage();
-  const PORTFOLIO_DATA = getPortfolioData(language);
+  const { content } = useLanguage();
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<FilterType>('all');
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Top 3 featured projects for Home Page:
-  // 1. Corte Pietranova (Salento Luxury Residence)
-  // 2. Q Sushi Bar (Torino Food & Poke)
-  // 3. JM Barber Club (Torino Dark Luxury Barbershop)
-  const homeProjects = [
-    PORTFOLIO_DATA.projects.find((p) => p.id === 'p1') || PORTFOLIO_DATA.projects[0],
-    PORTFOLIO_DATA.projects.find((p) => p.id === 'p2') || PORTFOLIO_DATA.projects[1],
-    PORTFOLIO_DATA.projects.find((p) => p.id === 'p5') || PORTFOLIO_DATA.projects[2],
-  ].filter(Boolean);
+  const featuredProjects = content.projects.filter((p) => p.featured);
+  const allProjects = content.projects;
+
+  const filteredProjects =
+    activeFilter === 'all'
+      ? allProjects
+      : allProjects.filter((p) => p.filterGroup === activeFilter);
+
+  // Smooth 60fps sticky stacking card scale on scroll (desktop, respects reduced motion)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) return;
+
+    let rafId: number | null = null;
+    const updateCards = () => {
+      rafId = null;
+      const isDesktop = window.innerWidth >= 1024;
+      cardRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        if (!isDesktop) {
+          el.style.transform = '';
+          return;
+        }
+        const nextEl = cardRefs.current[idx + 1];
+        if (!nextEl) {
+          el.style.transform = 'scale(1)';
+          return;
+        }
+        const nextRect = nextEl.getBoundingClientRect();
+        const stickyTop = 96 + idx * 20;
+        const distance = Math.max(0, Math.min(1, 1 - (nextRect.top - stickyTop) / 420));
+        const scale = 1 - distance * 0.05;
+        el.style.transform = `scale(${scale.toFixed(4)})`;
+      });
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateCards);
+      }
+    };
+
+    updateCards();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const filterTabs: { id: FilterType; label: string }[] = [
+    { id: 'all', label: content.portfolioSection.filters.all },
+    { id: 'hospitality', label: content.portfolioSection.filters.hospitality },
+    { id: 'food', label: content.portfolioSection.filters.food },
+    { id: 'services', label: content.portfolioSection.filters.services },
+  ];
 
   return (
     <section
       id="projects"
-      data-wow="projects"
-      className="relative pt-10 sm:pt-14 pb-6 sm:pb-8 bg-[#030303] border-t border-white/5"
+      className="bg-[#0A0A0C] text-[#F4F3EE] py-20 sm:py-28 border-t border-white/10 scroll-mt-16"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
-        <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-3">
-          <div>
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <span className="wow-accent-bar w-[3px] h-4 bg-red-700" />
-              <h2 className="font-heading font-black text-lg sm:text-2xl tracking-widest text-white uppercase">
-                <span className="wow-title-text">{t('nav.projects')}</span>
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-zinc-400 font-body max-w-xl">
-              {language === 'it'
-                ? 'Una selezione dei migliori progetti realizzati e pubblicati live in produzione su Vercel. Clicca per esplorarli direttamente.'
-                : 'Una selección de los mejores proyectos realizados y publicados en vivo en Vercel. Haz clic para explorarlos directamente.'}
-            </p>
-          </div>
-
-          {/* Quick "Vedi Tutti (7)" Header Button */}
-          <button
-            onClick={() => {
-              playSubtleClick();
-              onViewAllProjects?.();
-            }}
-            className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded bg-white/[0.04] hover:bg-red-600 border border-white/10 hover:border-red-500 text-xs font-heading font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition-all cursor-pointer shadow-md group active:scale-95 self-start md:self-auto"
-          >
-            <Layers className="w-3.5 h-3.5 text-red-500 group-hover:text-white transition-colors" />
-            <span>{language === 'it' ? 'Tutti i Progetti (7)' : 'Todos los Proyectos (7)'}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-transform" />
-          </button>
-
-          {/* Animated horizontal divider line */}
-          <div
-            aria-hidden="true"
-            className="wow-divider-line absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-red-600/60 via-white/10 to-transparent"
-          />
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-white/10">
+          <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.03em] text-[#F4F3EE]">
+            {content.portfolioSection.featuredTitle}
+          </h2>
+          <p className="text-sm sm:text-base text-[#A1A1AA] max-w-md">
+            {content.portfolioSection.featuredSubtitle}
+          </p>
         </div>
 
-        {/* 3 Featured Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {homeProjects.map((project, idx) => {
-            return (
-              <div
-                key={project.id}
-                style={{ '--stagger': idx } as React.CSSProperties}
-                className="wow-project-card group relative flex flex-col bg-[#090a0d] border border-white/10 hover:border-red-600/70 rounded-sm overflow-hidden transition-all duration-300 shadow-xl hover:shadow-[0_12px_35px_rgba(220,38,38,0.22)]"
-              >
-                {/* Thumbnail Visual - Direct Live Link */}
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/5 block cursor-pointer bg-black group/thumb"
-                  title={language === 'it' ? `Apri il sito live ${project.title}` : `Abrir el sitio live ${project.title}`}
-                >
-                  <div aria-hidden="true" className="wow-project-sheen" />
-                  <ProjectCardPreview
-                    type={project.previewType}
-                    title={project.title}
-                    image={project.image}
-                  />
-
-                  {/* Clean Hover Overlay */}
-                  <div className="absolute inset-0 bg-black/45 opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 pointer-events-none">
-                    <span className="px-3.5 py-1.5 rounded-sm bg-red-600/90 border border-red-400 text-xs font-heading font-bold text-white uppercase tracking-wider backdrop-blur-md flex items-center gap-2 shadow-xl">
-                      <span>{language === 'it' ? 'Apri Sito Live' : 'Abrir Sitio Live'}</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+        {/* Sticky Stacking Showcase Cards (3 Featured Projects) */}
+        <div className="mt-12 space-y-8 lg:space-y-12">
+          {featuredProjects.map((project, idx) => (
+            <div
+              key={project.id}
+              ref={(el) => {
+                cardRefs.current[idx] = el;
+              }}
+              style={{
+                top: `${96 + idx * 20}px`,
+                transformOrigin: 'top center',
+                willChange: 'transform',
+              }}
+              className="lg:sticky rounded-2xl bg-[#121216] border border-white/12 p-5 sm:p-8 lg:p-10 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                {/* Project Metadata & Actions */}
+                <div className="lg:col-span-5 flex flex-col justify-between space-y-5 order-2 lg:order-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono-tech text-xs tracking-[0.06em] text-[#FF632B] uppercase truncate">
+                      {project.index} · {project.category}
+                    </span>
+                    <span className="font-mono-tech text-xs text-[#8E8E93] shrink-0">
+                      {project.year}
                     </span>
                   </div>
-                </a>
 
-                {/* Content Details */}
-                <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between relative bg-[#090a0d]">
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[10px] font-mono text-red-500 uppercase tracking-widest font-semibold truncate">
-                        {project.category}
-                      </span>
-                      {project.year === '2026' ? (
-                        <span className="shrink-0 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-600/20 border border-red-500/50 text-red-300 text-[10px] font-mono font-bold tracking-wider shadow-[0_0_10px_rgba(239,68,68,0.25)]">
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
-                          </span>
-                          2026
-                        </span>
-                      ) : (
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-zinc-400 text-[10px] font-mono font-medium tracking-wider">
-                          2025
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-heading font-black text-sm sm:text-base tracking-wider text-white hover:text-red-400 transition-colors uppercase">
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 hover:underline"
-                        title={language === 'it' ? `Visita ${project.title}` : `Visitar ${project.title}`}
-                      >
-                        <span>{project.title}</span>
-                        <ExternalLink className="w-3 h-3 text-red-500 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
-                      </a>
-                    </h3>
-
-                    <p className="mt-1.5 text-xs text-zinc-400 group-hover:text-zinc-300 font-body leading-relaxed line-clamp-2 transition-colors">
+                    <h4 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl tracking-[-0.02em] text-[#F4F3EE]">
+                      {project.title}
+                    </h4>
+                    <p className="mt-2 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
                       {project.subtitle}
                     </p>
-
-                    {/* Tech stack badges */}
-                    <div className="mt-3.5 flex flex-wrap gap-1.5">
-                      {project.tags.map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2 py-0.5 text-[10px] font-mono text-zinc-400 bg-white/[0.04] border border-white/10 rounded"
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
-                  {/* Actions: Direct Live Button + Details */}
-                  <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-3">
+                  <p className="text-sm text-[#F4F3EE]/90 border-l-2 border-[#FF4500] pl-3.5 py-0.5">
+                    {project.results}
+                  </p>
+
+                  {/* Tech / Performance Tags */}
+                  <div className="flex flex-wrap gap-2">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 font-mono-tech text-[11px] text-[#F4F3EE]/90"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Direct Live Link + Technical Sheet */}
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-shimmer flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-[0_0_15px_rgba(220,38,38,0.35)] active:scale-95 group/btn"
+                      onClick={() => playSubtleClick()}
+                      className="press-tactile inline-flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-full bg-[#FF4500] hover:bg-[#E03D00] text-[#0A0A0C] font-body font-semibold text-sm cursor-pointer"
                     >
-                      <span>{language === 'it' ? 'Vedi Live ↗' : 'Ver Live ↗'}</span>
+                      <span>{content.portfolioSection.viewLive}</span>
+                      <IconArrowUpRight className="w-4 h-4" strokeWidth={1.75} />
                     </a>
 
                     <button
                       type="button"
                       onClick={() => {
                         playSubtleClick();
-                        onSelectProject?.(project);
+                        onSelectProject(project);
                       }}
-                      className="px-3.5 py-2.5 text-zinc-400 hover:text-white hover:bg-white/5 border border-white/10 hover:border-white/20 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 shrink-0"
+                      className="press-tactile inline-flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-full border border-white/20 hover:border-white/40 bg-white/[0.03] hover:bg-white/[0.08] text-[#F4F3EE] font-body font-medium text-sm cursor-pointer"
                     >
-                      <span>{language === 'it' ? 'Scheda' : 'Ficha'}</span>
-                      <ArrowRight className="w-3 h-3 text-red-500" />
+                      <span>{content.portfolioSection.openSheet}</span>
+                      <IconArrowRight className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
 
-                {/* Laser Glowing Border Bottom */}
-                <div className="h-[2px] w-0 group-hover:w-full bg-gradient-to-r from-red-700 via-red-500 to-red-400 shadow-[0_0_12px_rgba(239,68,68,0.9)] transition-all duration-500" />
+                {/* High-Definition Browser Preview Frame */}
+                <div className="lg:col-span-7 order-1 lg:order-2">
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${content.portfolioSection.viewLive}: ${project.title}`}
+                    className="group block rounded-xl overflow-hidden bg-[#0A0A0C] img-outline-dark"
+                  >
+                    {/* Minimalist Architectural Top Chrome */}
+                    <div className="px-3.5 py-2.5 bg-[#0A0A0C] border-b border-white/10 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="w-2 h-2 rounded-full bg-white/20" />
+                        <span className="w-2 h-2 rounded-full bg-white/20" />
+                        <span className="w-2 h-2 rounded-full bg-white/20" />
+                      </div>
+                      <span className="font-mono-tech text-[11px] text-[#8E8E93] truncate">
+                        {project.liveUrl.replace('https://', '')}
+                      </span>
+                      <span className="font-mono-tech text-[11px] text-[#FF632B] shrink-0">
+                        {project.metricBadge}
+                      </span>
+                    </div>
+
+                    <div className="relative aspect-[16/10] overflow-hidden bg-[#0A0A0C]">
+                      <img
+                        src={project.image}
+                        width={project.imageWidth}
+                        height={project.imageHeight}
+                        alt={project.title}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </a>
+                </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
 
-        {/* Explore All Projects Banner (Transition to All Projects Page) */}
-        <div className="mt-8 p-5 sm:p-6 bg-gradient-to-r from-[#0c0d12] via-[#090a0d] to-[#12080a] border border-white/10 hover:border-red-500/40 rounded-sm flex flex-col md:flex-row items-center justify-between gap-5 shadow-xl transition-all">
-          <div className="space-y-1 text-center md:text-left">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-red-600/15 border border-red-500/30 text-red-400 text-[10px] font-mono font-bold uppercase tracking-widest">
-              <Sparkles className="w-3 h-3" />
-              <span>{language === 'it' ? 'ARCHIVIO COMPLETO · 7 SITI IN PRODUZIONE' : 'ARCHIVO COMPLETO · 7 SITIOS EN PRODUCCIÓN'}</span>
+        {/* Complete Archive Block · 7 Live Sites */}
+        <div className="mt-16 sm:mt-20 rounded-2xl bg-[#121216] border border-white/12 p-6 sm:p-8">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 font-mono-tech text-xs text-[#FF632B] uppercase tracking-[0.06em]">
+                <IconLayers className="w-4 h-4" strokeWidth={1.5} />
+                <span>{content.portfolioSection.archiveTitle}</span>
+              </div>
+              <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+                {content.portfolioSection.archiveSubtitle}
+              </p>
             </div>
-            <h3 className="font-heading font-black text-base sm:text-lg text-white uppercase tracking-wide">
-              {language === 'it' 
-                ? 'Vuoi vedere tutti i 7 progetti realizzati?' 
-                : '¿Quieres ver los 7 proyectos realizados?'}
-            </h3>
-            <p className="text-xs text-zinc-400 font-body max-w-xl leading-relaxed">
-              {language === 'it'
-                ? 'Esplora anche le ville di Olbia Luxury Stays, lo street food di CupCup\'s Chicken e gli studi clinici della Dott.ssa Elena Moretti e Dott.ssa Chiara Rinaldi.'
-                : 'Explora también las villas de Olbia Luxury Stays, el street food de CupCup\'s Chicken y los gabinetes médicos de la Dra. Moretti y Dra. Rinaldi.'}
-            </p>
+
+            <button
+              type="button"
+              aria-expanded={archiveOpen}
+              aria-controls="full-archive-drawer"
+              onClick={() => {
+                playSubtleClick();
+                setArchiveOpen((v) => !v);
+              }}
+              className="press-tactile inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-full bg-[#F4F3EE] hover:bg-[#FF4500] text-[#0A0A0C] font-body font-semibold text-sm cursor-pointer shrink-0"
+            >
+              <span>
+                {archiveOpen
+                  ? content.portfolioSection.archiveToggleClose
+                  : content.portfolioSection.archiveToggleOpen}
+              </span>
+              <IconChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  archiveOpen ? 'rotate-180' : ''
+                }`}
+                strokeWidth={1.75}
+              />
+            </button>
           </div>
 
-          <button
-            onClick={() => {
-              playSubtleClick();
-              onViewAllProjects?.();
-            }}
-            className="btn-shimmer px-6 py-3 bg-red-600 hover:bg-red-500 text-white rounded text-xs font-heading font-bold uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(220,38,38,0.4)] flex items-center gap-2 cursor-pointer shrink-0 active:scale-95"
+          {/* Expandable Full 7-Project Archive Drawer */}
+          <div
+            id="full-archive-drawer"
+            data-open={archiveOpen}
+            className="accordion-panel"
           >
-            <Layers className="w-4 h-4" />
-            <span>{language === 'it' ? 'Apri Tutti i Progetti (7)' : 'Abrir Todos los Proyectos (7)'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            <div className="accordion-inner">
+              <div className="pt-8 mt-8 border-t border-white/10">
+                {/* Category Filters */}
+                <div
+                  role="tablist"
+                  aria-label="Filtra progetti"
+                  className="flex flex-wrap gap-2 mb-8"
+                >
+                  {filterTabs.map((tab) => {
+                    const active = activeFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          playSubtleClick();
+                          setActiveFilter(tab.id);
+                        }}
+                        className={`press-tactile px-4 py-2 min-h-[40px] rounded-full font-mono-tech text-xs transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#FF4500] text-[#0A0A0C] font-bold'
+                            : 'bg-white/[0.05] border border-white/10 text-[#A1A1AA] hover:text-[#F4F3EE]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* All 7 Filtered Projects Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="flex flex-col justify-between rounded-xl bg-[#0A0A0C] border border-white/10 overflow-hidden"
+                    >
+                      <div>
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block relative aspect-[16/10] bg-[#121216] overflow-hidden group"
+                        >
+                          <img
+                            src={project.image}
+                            width={project.imageWidth}
+                            height={project.imageHeight}
+                            alt={project.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          />
+                        </a>
+
+                        <div className="p-5">
+                          <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-[#FF632B] uppercase">
+                            <span className="truncate">{project.category}</span>
+                            <span className="text-[#8E8E93] shrink-0">{project.year}</span>
+                          </div>
+
+                          <h4 className="mt-2 font-display font-bold text-lg tracking-[-0.02em] text-[#F4F3EE]">
+                            {project.title}
+                          </h4>
+
+                          <p className="mt-1.5 text-sm text-[#A1A1AA] line-clamp-2">
+                            {project.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 pb-5 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => playSubtleClick()}
+                          className="press-tactile inline-flex items-center gap-1.5 text-sm font-semibold text-[#F4F3EE] hover:text-[#FF632B] min-h-[40px]"
+                        >
+                          <span>{content.portfolioSection.viewLive}</span>
+                          <IconArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playSubtleClick();
+                            onSelectProject(project);
+                          }}
+                          className="press-tactile inline-flex items-center gap-1 px-3.5 py-2 min-h-[40px] rounded-full border border-white/15 hover:border-white/35 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F3EE] cursor-pointer"
+                        >
+                          <span>{content.portfolioSection.openSheet}</span>
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
