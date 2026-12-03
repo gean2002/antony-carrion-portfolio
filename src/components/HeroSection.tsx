@@ -116,7 +116,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       id="hero"
       ref={sectionRef}
-      className="relative min-h-[100svh] bg-[#0A0A0C] text-[#F4F3EE] pt-20 sm:pt-24 lg:pt-28 pb-5 sm:pb-8 flex flex-col justify-between overflow-hidden"
+      className="relative min-h-[100svh] bg-[#0A0A0C] text-[#F4F3EE] pt-[64px] sm:pt-24 lg:pt-28 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-8 flex flex-col justify-between overflow-hidden"
     >
       {/* Opening 1px Cinema Horizon Sweep (#FF4500) */}
       <div
@@ -179,7 +179,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           className="lg:hidden absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(10,10,12,0.55) 0%, rgba(10,10,12,0.06) 22%, rgba(10,10,12,0.28) 38%, rgba(10,10,12,0.88) 54%, #0A0A0C 66%)',
+              'linear-gradient(180deg, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.08) 20%, rgba(10,10,12,0.22) 38%, rgba(10,10,12,0.88) 54%, #0A0A0C 66%)',
           }}
         />
 
@@ -236,13 +236,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="flex items-center justify-between gap-4">
           <div
             style={{ '--reveal-delay': '120ms' } as React.CSSProperties}
-            className="hero-fade-up inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/12 bg-[#0A0A0C]/60 backdrop-blur-md"
+            className="hero-fade-up inline-flex max-w-full items-center gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-white/12 bg-[#0A0A0C]/65 backdrop-blur-md"
           >
             <span
               aria-hidden="true"
-              className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
+              className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#10B981] shrink-0"
             />
-            <span className="font-mono-tech text-[10px] sm:text-xs tracking-[0.08em] text-[#F4F3EE] uppercase">
+            <span className="font-mono-tech text-[9.5px] sm:text-xs tracking-[0.03em] sm:tracking-[0.08em] text-[#F4F3EE] uppercase whitespace-nowrap truncate">
               {content.hero.pill}
             </span>
           </div>
@@ -255,11 +255,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </span>
         </div>
 
-        {/* Main Poster Title Composition (Bottom-anchored on mobile below portrait, vertically balanced on desktop) */}
-        <div className="mt-auto pt-40 sm:pt-48 lg:pt-12 lg:my-auto max-w-3xl">
+        {/* Main Poster Title Composition (Bottom-anchored on mobile below sunglasses/portrait, vertically balanced on desktop) */}
+        <div className="mt-auto pt-[clamp(4.5rem,17svh,10rem)] sm:pt-36 lg:pt-12 lg:my-auto max-w-3xl">
           <h1
             style={{
-              fontSize: 'clamp(3.4rem, 7.8vw, 7.2rem)',
+              fontSize: 'clamp(2.85rem, 10.8vw, 7.2rem)',
               lineHeight: 0.9,
               letterSpacing: '-0.04em',
             }}
@@ -268,7 +268,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="block overflow-hidden pb-1">
               <span
                 style={{ '--reveal-delay': '195ms' } as React.CSSProperties}
-                className="hero-mask-line"
+                className="hero-mask-line block"
               >
                 {content.firstName}
               </span>
@@ -276,7 +276,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="block overflow-hidden pb-1">
               <span
                 style={{ '--reveal-delay': '270ms' } as React.CSSProperties}
-                className="hero-mask-line"
+                className="hero-mask-line block"
               >
                 {content.lastName}
               </span>
@@ -284,12 +284,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           {/* Editorial Subtitle: Space Grotesk + Instrument Serif Italic #FF4500 */}
-          <p className="mt-3 sm:mt-5 font-display font-medium text-lg sm:text-2xl lg:text-[2rem] tracking-[-0.02em] text-[#F4F3EE] overflow-hidden">
+          <p className="mt-2.5 sm:mt-5 font-display font-medium text-lg sm:text-2xl lg:text-[2rem] tracking-[-0.02em] text-[#F4F3EE] overflow-hidden">
             <span
               style={{ '--reveal-delay': '350ms' } as React.CSSProperties}
-              className="hero-mask-line flex flex-wrap items-baseline gap-x-2.5"
+              className="hero-mask-line flex flex-wrap items-baseline gap-x-2"
             >
-              <span>{content.hero.roleLead}</span>
+              <span>{content.hero.roleLead}</span>{' '}
               <span className="font-editorial italic font-normal text-[1.28em] text-[#FF4500]">
                 {content.hero.roleItalic}
               </span>
@@ -301,11 +301,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             style={{ '--reveal-delay': '440ms' } as React.CSSProperties}
             className="hero-fade-up"
           >
-            <p className="mt-2.5 sm:mt-3.5 text-[13.5px] sm:text-base text-[#F4F3EE]/75 max-w-[44ch] leading-relaxed font-body">
+            <p className="mt-2 sm:mt-3.5 text-[13px] sm:text-base text-[#F4F3EE]/75 max-w-[44ch] leading-[1.5] sm:leading-relaxed font-body">
               {content.hero.subtitle}
             </p>
 
-            <div className="mt-5 sm:mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-4 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 ref={primaryBtnRef}
                 type="button"
@@ -351,7 +351,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Bottom Technical Hairline Strip (spaced clear of floating WhatsApp button) */}
         <div
           style={{ '--reveal-delay': '540ms' } as React.CSSProperties}
-          className="hero-fade-up pt-4 sm:pt-6 mt-5 sm:mt-8 border-t border-white/12 flex items-center justify-between gap-3 text-[11px] sm:text-xs font-mono-tech text-[#8E8E93] pr-16 sm:pr-20 lg:pr-14"
+          className="hero-fade-up pt-3 sm:pt-6 mt-4 sm:mt-8 border-t border-white/12 flex items-center justify-between gap-2.5 text-[10.5px] sm:text-xs font-mono-tech text-[#8E8E93] pr-16 sm:pr-20 lg:pr-14"
         >
           <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-6 gap-y-1">
             {content.hero.trustMetrics.map((metric, idx) => (
